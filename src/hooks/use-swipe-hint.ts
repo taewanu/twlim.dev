@@ -27,7 +27,9 @@ export function markSwipeLearned() {
 
 function readShowings() {
   try {
-    if (localStorage.getItem(LEARNED_KEY)) return MAX_SHOWINGS;
+    if (localStorage.getItem(LEARNED_KEY)) {
+      return MAX_SHOWINGS;
+    }
     return Number(localStorage.getItem(SHOWN_KEY) ?? 0);
   } catch {
     return MAX_SHOWINGS;
@@ -38,19 +40,26 @@ function readShowings() {
 export function useSwipeHint(indexRef: RefObject<HTMLElement | null>, onIndex: boolean) {
   const loadedOnIndex = useRef(onIndex);
   useEffect(() => {
-    if (!loadedOnIndex.current || prefersReducedMotion()) return undefined;
+    if (!loadedOnIndex.current || prefersReducedMotion()) {
+      return undefined;
+    }
     const showings = readShowings();
-    if (showings >= MAX_SHOWINGS) return undefined;
+    if (showings >= MAX_SHOWINGS) {
+      return undefined;
+    }
     const timer = setTimeout(() => {
       const index = indexRef.current;
       // A bounce during a drag or under the open panel would fight the swipe or go unseen.
-      if (!index || index.hasAttribute('data-open') || index.hasAttribute('data-swipe-arming'))
+      if (!index || index.hasAttribute('data-open') || index.hasAttribute('data-swipe-arming')) {
         return;
+      }
       const row = [...index.querySelectorAll('[data-swipe-article]')].find((candidate) => {
         const box = candidate.getBoundingClientRect();
         return box.top >= 0 && box.bottom <= innerHeight;
       });
-      if (!row) return;
+      if (!row) {
+        return;
+      }
       try {
         localStorage.setItem(SHOWN_KEY, String(showings + 1));
       } catch {

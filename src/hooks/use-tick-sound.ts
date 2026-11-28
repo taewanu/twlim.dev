@@ -7,7 +7,9 @@ let choice: boolean | null = null;
 const listeners = new Set<() => void>();
 
 function readChoice() {
-  if (choice !== null) return choice;
+  if (choice !== null) {
+    return choice;
+  }
   try {
     return localStorage.getItem(STORAGE_KEY) === 'on';
   } catch {
@@ -22,7 +24,9 @@ function writeChoice(enabled: boolean) {
   } catch {
     // The in-memory choice still applies for this page.
   }
-  for (const listener of listeners) listener();
+  for (const listener of listeners) {
+    listener();
+  }
 }
 
 function subscribe(listener: () => void) {
@@ -54,7 +58,9 @@ function tone(
   const oscillator = audio.createOscillator();
   oscillator.type = type;
   oscillator.frequency.setValueAtTime(from, time);
-  if (to !== from) oscillator.frequency.exponentialRampToValueAtTime(to, end);
+  if (to !== from) {
+    oscillator.frequency.exponentialRampToValueAtTime(to, end);
+  }
   const level = audio.createGain();
   level.gain.setValueAtTime(gain, time);
   level.gain.exponentialRampToValueAtTime(0.0001, end);
@@ -83,16 +89,22 @@ export function useTickSound() {
   const audio = useRef<AudioContext | null>(null);
 
   function play(force = false) {
-    if (!enabled && !force) return;
+    if (!enabled && !force) {
+      return;
+    }
     // Browsers only let audio start from a user gesture, so the context waits for the first one.
     audio.current ??= new AudioContext();
-    if (audio.current.state === 'suspended') void audio.current.resume();
+    if (audio.current.state === 'suspended') {
+      void audio.current.resume();
+    }
     tick(audio.current);
   }
 
   function setEnabled(next: boolean) {
     writeChoice(next);
-    if (next) play(true);
+    if (next) {
+      play(true);
+    }
   }
 
   return { enabled, setEnabled, play };

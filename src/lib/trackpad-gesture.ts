@@ -39,14 +39,22 @@ export function stepTrackpad(
         dragging: false,
         committed: false,
       };
-  if (size >= MIN_DELTA) next.sign = sign;
+  if (size >= MIN_DELTA) {
+    next.sign = sign;
+  }
 
-  if (next.axis === 'y') return [next, { type: 'pass' }];
-  if (next.committed) return [next, { type: 'hold' }];
+  if (next.axis === 'y') {
+    return [next, { type: 'pass' }];
+  }
+  if (next.committed) {
+    return [next, { type: 'hold' }];
+  }
 
   next.travel = Math.max(0, next.travel + (next.closing ? -deltaX : deltaX));
   // A drag that never moved the panel would still replace its transition, so it waits for travel.
-  if (!next.dragging && next.travel === 0) return [next, { type: 'hold' }];
+  if (!next.dragging && next.travel === 0) {
+    return [next, { type: 'hold' }];
+  }
 
   if (next.travel >= commitAt) {
     next.dragging = false;

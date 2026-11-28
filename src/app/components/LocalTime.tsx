@@ -28,7 +28,9 @@ function subscribe(callback: () => void) {
 
   return () => {
     clearTimeout(timeout);
-    if (interval) clearInterval(interval);
+    if (interval) {
+      clearInterval(interval);
+    }
   };
 }
 
@@ -43,7 +45,9 @@ function getServerSnapshot() {
 export function LocalTime() {
   const time = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  if (!time) return null;
+  if (!time) {
+    return null;
+  }
 
   return (
     <p className="text-sm text-muted tabular-nums">

@@ -35,7 +35,9 @@ export function listenForPointerSwipes(drag: DrawerDrag, signal: AbortSignal) {
       onRow: row !== null,
       canOpen: !open && drag.canOpen(row),
     });
-    if (!start) return;
+    if (!start) {
+      return;
+    }
     press = {
       id: event.pointerId,
       touch,
@@ -53,7 +55,9 @@ export function listenForPointerSwipes(drag: DrawerDrag, signal: AbortSignal) {
   }
 
   function onMove(event: PointerEvent) {
-    if (!press || event.pointerId !== press.id) return;
+    if (!press || event.pointerId !== press.id) {
+      return;
+    }
     const commitAt = press.touch ? Infinity : autoCommitDistance(innerWidth);
     const [gesture, step] = stepPointer(
       press.gesture,
@@ -65,16 +69,26 @@ export function listenForPointerSwipes(drag: DrawerDrag, signal: AbortSignal) {
       press = null;
       return;
     }
-    if (step.type === 'wait') return;
-    if (step.first && !press.touch) markSwiping();
+    if (step.type === 'wait') {
+      return;
+    }
+    if (step.first && !press.touch) {
+      markSwiping();
+    }
     press.last = drag.move(step.travel, event.timeStamp, press.row);
-    if (step.type === 'commit') drag.end(true);
+    if (step.type === 'commit') {
+      drag.end(true);
+    }
   }
 
   function finish(event: PointerEvent, released: boolean) {
-    if (!press || event.pointerId !== press.id) return;
+    if (!press || event.pointerId !== press.id) {
+      return;
+    }
     if (press.gesture.axis === 'x') {
-      if (!press.gesture.committed) drag.end(released && commits(press.last));
+      if (!press.gesture.committed) {
+        drag.end(released && commits(press.last));
+      }
       swallowNextClick();
     }
     unmarkSwiping();

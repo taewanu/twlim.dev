@@ -32,7 +32,9 @@ export type DrawerDrag = ReturnType<typeof createDrawerDrag>;
 // The curve's starting slope is the finger's speed, so the panel carries on without a jump.
 function releaseTransition(remaining: number, speed: number) {
   let ms = drawerDuration();
-  if ((speed * ms) / remaining > 3) ms = Math.max(160, (3 * remaining) / speed);
+  if ((speed * ms) / remaining > 3) {
+    ms = Math.max(160, (3 * remaining) / speed);
+  }
   ms = Math.round(ms);
   const y1 = Math.min(1, (0.3 * speed * ms) / remaining);
   const easing = `${ms}ms cubic-bezier(0.3, ${y1.toFixed(3)}, 0.2, 1)`;
@@ -60,7 +62,9 @@ function createDrawerDrag(initial: Options) {
   // The index reads its shift and dim from CSS variables, so the drag and the open state agree.
   function paint(openness: number) {
     const { panelRef, indexRef } = current;
-    if (panelRef.current) panelRef.current.style.translate = `${(1 - openness) * 100}vw`;
+    if (panelRef.current) {
+      panelRef.current.style.translate = `${(1 - openness) * 100}vw`;
+    }
     if (indexRef.current) {
       indexRef.current.style.translate = `calc(var(--index-shift) * ${openness})`;
       indexRef.current.style.opacity = `calc(1 - (1 - var(--index-opacity)) * ${openness})`;
@@ -72,9 +76,14 @@ function createDrawerDrag(initial: Options) {
   function surroundings(row: HTMLElement) {
     const found: HTMLElement[] = [];
     for (let node: HTMLElement | null = row; node?.parentElement; node = node.parentElement) {
-      if (node === current.indexRef.current) break;
-      for (const sibling of node.parentElement.children)
-        if (sibling !== node && sibling instanceof HTMLElement) found.push(sibling);
+      if (node === current.indexRef.current) {
+        break;
+      }
+      for (const sibling of node.parentElement.children) {
+        if (sibling !== node && sibling instanceof HTMLElement) {
+          found.push(sibling);
+        }
+      }
     }
     return found;
   }
@@ -96,12 +105,18 @@ function createDrawerDrag(initial: Options) {
     row.style.transition = `translate ${ms}ms var(--ease-drawer)`;
     row.style.translate = '';
     releasedRow = row;
-    for (const el of faded) el.style.opacity = '';
+    for (const el of faded) {
+      el.style.opacity = '';
+    }
   }
 
   function clearReleaseTransitions() {
-    if (releasedRow) releasedRow.style.transition = '';
-    for (const el of faded) el.style.transition = '';
+    if (releasedRow) {
+      releasedRow.style.transition = '';
+    }
+    for (const el of faded) {
+      el.style.transition = '';
+    }
     releasedRow = null;
     faded = [];
   }
@@ -123,7 +138,9 @@ function createDrawerDrag(initial: Options) {
       if (!drag) {
         const { open, setOpen, canOpen, onOpenStart } = current;
         if (!open) {
-          if (!canOpen(row)) return { progress: 0, speed: 0 };
+          if (!canOpen(row)) {
+            return { progress: 0, speed: 0 };
+          }
           // Opening has to mount the panel, showing what it opens, before it can follow the finger.
           flushSync(() => {
             onOpenStart(row);
@@ -132,23 +149,30 @@ function createDrawerDrag(initial: Options) {
         }
         clearTimeout(settle);
         clearReleaseTransitions();
-        for (const el of layers()) el.style.transition = 'none';
+        for (const el of layers()) {
+          el.style.transition = 'none';
+        }
         drag = { closing: open, row: open ? null : row, travel: 0, speed: 0, time: time - 16 };
-        if (drag.row) arm(drag.row);
+        if (drag.row) {
+          arm(drag.row);
+        }
       }
       drag.speed = (travel - drag.travel) / Math.max(1, time - drag.time);
       drag.travel = travel;
       drag.time = time;
       const progress = Math.min(1, travel / innerWidth);
       paint(drag.closing ? 1 - progress : progress);
-      if (drag.row)
+      if (drag.row) {
         drag.row.style.translate = `${-ROW_LEAN * (1 - Math.exp(-travel / ROW_LEAN))}px`;
+      }
       return { progress, speed: drag.speed };
     },
 
     /** Lets go: `commit` finishes the swipe, otherwise the panel springs back. */
     end(commit: boolean) {
-      if (!drag) return;
+      if (!drag) {
+        return;
+      }
       const { closing, row, travel, speed } = drag;
       drag = null;
       const progress = Math.min(1, travel / innerWidth);
@@ -162,13 +186,20 @@ function createDrawerDrag(initial: Options) {
         el.style.translate = '';
         el.style.opacity = '';
       }
-      if (row) disarm(row, release.ms);
+      if (row) {
+        disarm(row, release.ms);
+      }
       settle = setTimeout(() => {
-        for (const el of layers()) el.style.transition = '';
+        for (const el of layers()) {
+          el.style.transition = '';
+        }
         clearReleaseTransitions();
       }, release.ms + 50);
-      if (commit) onCommit(closing, row);
-      else if (!closing) current.onSpringBack(release.ms);
+      if (commit) {
+        onCommit(closing, row);
+      } else if (!closing) {
+        current.onSpringBack(release.ms);
+      }
     },
   };
 }

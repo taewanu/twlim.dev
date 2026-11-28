@@ -25,10 +25,15 @@ export function Clip({
   // A closed article panel stays mounted, so its clips would otherwise keep playing out of sight.
   useEffect(() => {
     const video = ref.current;
-    if (!video || prefersReducedMotion()) return undefined;
+    if (!video || prefersReducedMotion()) {
+      return undefined;
+    }
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) video.pause();
-      else if (!pausedByReader.current) video.play().catch(() => {});
+      if (!entry?.isIntersecting) {
+        video.pause();
+      } else if (!pausedByReader.current) {
+        video.play().catch(() => {});
+      }
     });
     observer.observe(video);
     return () => observer.disconnect();
@@ -36,10 +41,15 @@ export function Clip({
 
   function toggle() {
     const video = ref.current;
-    if (!video) return;
+    if (!video) {
+      return;
+    }
     pausedByReader.current = !video.paused;
-    if (video.paused) video.play().catch(() => {});
-    else video.pause();
+    if (video.paused) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
   }
 
   return (

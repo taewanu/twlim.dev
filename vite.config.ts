@@ -28,6 +28,7 @@ export default defineConfig({
       'typescript/prefer-promise-reject-errors': 'error',
       'typescript/require-await': 'error',
       'typescript/restrict-plus-operands': 'error',
+      'eslint/curly': ['error', 'all'],
       'eslint/no-var': 'error',
       'eslint/prefer-const': 'error',
       'import/no-unassigned-import': ['warn', { allow: ['**/*.css'] }],

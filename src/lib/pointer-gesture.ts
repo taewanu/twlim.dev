@@ -23,15 +23,23 @@ export type PressFacts = {
 
 /** Which swipe a press may start, or null when the press belongs to the page. */
 export function startPointer(press: PressFacts): 'close' | 'open' | null {
-  if (press.ignored) return null;
-  if (press.touch && press.x < BACK_GESTURE_EDGE) return null;
-  if (!press.touch && !press.plainPress) return null;
+  if (press.ignored) {
+    return null;
+  }
+  if (press.touch && press.x < BACK_GESTURE_EDGE) {
+    return null;
+  }
+  if (!press.touch && !press.plainPress) {
+    return null;
+  }
   if (press.open) {
     // A mouse drag on the article's text selects it.
     return !press.touch && press.onArticleText ? null : 'close';
   }
   // A touch on empty space reopens the last article; a mouse there selects text.
-  if (!press.touch && !press.onRow) return null;
+  if (!press.touch && !press.onRow) {
+    return null;
+  }
   return press.canOpen ? 'open' : null;
 }
 
@@ -65,25 +73,34 @@ export function stepPointer(
   { x, y }: { x: number; y: number },
   { commitAt }: { commitAt: number },
 ): [PointerGesture, PointerStep] {
-  if (gesture.committed) return [gesture, { type: 'wait' }];
+  if (gesture.committed) {
+    return [gesture, { type: 'wait' }];
+  }
   const dx = x - gesture.x;
   const dy = y - gesture.y;
   let { axis } = gesture;
   if (!axis) {
-    if (Math.hypot(dx, dy) < AXIS_LOCK) return [gesture, { type: 'wait' }];
+    if (Math.hypot(dx, dy) < AXIS_LOCK) {
+      return [gesture, { type: 'wait' }];
+    }
     axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
   }
   // A vertical drag is a scroll or a text selection, not a swipe.
-  if (axis === 'y') return [{ ...gesture, axis }, { type: 'abandon' }];
+  if (axis === 'y') {
+    return [{ ...gesture, axis }, { type: 'abandon' }];
+  }
   const travel = Math.max(0, gesture.closing ? dx : -dx);
   // A pull the other way, such as selecting a title rightward, never moves the panel.
-  if (!gesture.moving && travel === 0) return [{ ...gesture, axis }, { type: 'wait' }];
+  if (!gesture.moving && travel === 0) {
+    return [{ ...gesture, axis }, { type: 'wait' }];
+  }
   const first = !gesture.moving;
-  if (travel >= commitAt)
+  if (travel >= commitAt) {
     return [
       { ...gesture, axis, moving: true, committed: true },
       { type: 'commit', travel, first },
     ];
+  }
   return [
     { ...gesture, axis, moving: true },
     { type: 'drag', travel, first },
