@@ -38,7 +38,7 @@ function releaseTransition(remaining: number, speed: number) {
   ms = Math.round(ms);
   const y1 = Math.min(1, (0.3 * speed * ms) / remaining);
   const easing = `${ms}ms cubic-bezier(0.3, ${y1.toFixed(3)}, 0.2, 1)`;
-  return { ms, transition: `translate ${easing}, opacity ${easing}` };
+  return { ms, transition: `translate ${easing}, opacity ${easing}, filter ${easing}` };
 }
 
 function createDrawerDrag(initial: Options) {
@@ -68,6 +68,10 @@ function createDrawerDrag(initial: Options) {
     if (indexRef.current) {
       indexRef.current.style.translate = `calc(var(--index-shift) * ${openness})`;
       indexRef.current.style.opacity = `calc(1 - (1 - var(--index-opacity)) * ${openness})`;
+      // A swiped row stays sharp, so its surroundings blur instead of the whole index.
+      indexRef.current.style.filter = drag?.row
+        ? 'none'
+        : `blur(calc(var(--index-blur) * ${openness}))`;
     }
   }
 
@@ -94,8 +98,9 @@ function createDrawerDrag(initial: Options) {
     row.style.transition = 'none';
     faded = surroundings(row);
     for (const el of faded) {
-      el.style.transition = `opacity ${FADE_MS}ms ease-out`;
+      el.style.transition = `opacity ${FADE_MS}ms ease-out, filter ${FADE_MS}ms ease-out`;
       el.style.opacity = 'var(--index-opacity)';
+      el.style.filter = 'blur(var(--index-blur))';
     }
   }
 
@@ -107,6 +112,7 @@ function createDrawerDrag(initial: Options) {
     releasedRow = row;
     for (const el of faded) {
       el.style.opacity = '';
+      el.style.filter = '';
     }
   }
 
@@ -185,6 +191,7 @@ function createDrawerDrag(initial: Options) {
         el.style.transition = prefersReducedMotion() ? 'none' : release.transition;
         el.style.translate = '';
         el.style.opacity = '';
+        el.style.filter = '';
       }
       if (row) {
         disarm(row, release.ms);

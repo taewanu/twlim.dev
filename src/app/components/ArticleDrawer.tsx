@@ -101,10 +101,14 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
     const saved = shownHref ? scrollPositions.current.get(shownHref) : undefined;
-    if (!scroller || !saved) return undefined;
+    if (!scroller || !saved) {
+      return undefined;
+    }
     // The panel can still be hidden here, and a hidden scroller can't scroll, so wait until it has a size.
     const restore = new ResizeObserver(() => {
-      if (scroller.clientHeight === 0) return;
+      if (scroller.clientHeight === 0) {
+        return;
+      }
       scroller.scrollTop = saved;
       restore.disconnect();
     });
@@ -220,7 +224,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
           }
         }}
         data-open={open ? '' : undefined}
-        className="touch-pan-y touch-pinch-zoom transition-[translate,opacity] duration-(--duration-drawer) ease-drawer [--index-shift:calc(var(--spacing-peek)-(100vw+min(var(--container-xl),100vw))/2)] motion-reduce:transition-none data-open:translate-x-(--index-shift) data-open:opacity-(--index-opacity)"
+        className="touch-pan-y touch-pinch-zoom transition-[translate,opacity,filter] duration-(--duration-drawer) ease-drawer [--index-shift:calc(var(--spacing-peek)-(100vw+min(var(--container-xl),100vw))/2)] motion-reduce:transition-none data-open:translate-x-(--index-shift) data-open:opacity-(--index-opacity) data-open:not-data-swipe-arming:blur-(--index-blur)"
       >
         <LastReadContext value={lastRead}>{children}</LastReadContext>
       </div>
