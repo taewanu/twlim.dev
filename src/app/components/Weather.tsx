@@ -27,12 +27,24 @@ const ICONS = {
 };
 
 function categorize(code: number): keyof typeof ICONS {
-  if (code === 0) return 'clear';
-  if (code === 1 || code === 2) return 'partly';
-  if (code === 45 || code === 48) return 'fog';
-  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
-  if (code >= 95) return 'thunder';
-  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+  if (code === 0) {
+    return 'clear';
+  }
+  if (code === 1 || code === 2) {
+    return 'partly';
+  }
+  if (code === 45 || code === 48) {
+    return 'fog';
+  }
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+    return 'snow';
+  }
+  if (code >= 95) {
+    return 'thunder';
+  }
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+    return 'rain';
+  }
   return 'cloudy';
 }
 
@@ -42,7 +54,9 @@ export function Weather() {
     async (url: string) => {
       const response = await fetch(url);
       // An overloaded API answers with an error body, which has no weather in it.
-      if (!response.ok) throw new Error(`Weather API answered ${response.status}`);
+      if (!response.ok) {
+        throw new Error(`Weather API answered ${response.status}`);
+      }
       return WeatherResponse.parse(await response.json());
     },
     {
@@ -50,7 +64,9 @@ export function Weather() {
     },
   );
 
-  if (!data) return null;
+  if (!data) {
+    return null;
+  }
 
   return ICONS[categorize(data.current.weather_code)];
 }

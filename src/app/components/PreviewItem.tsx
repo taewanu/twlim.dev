@@ -26,14 +26,18 @@ export function PreviewItem({
   function show() {
     const el = video.current;
     const item = el?.closest('li');
-    if (!el || !item) return;
+    if (!el || !item) {
+      return;
+    }
     const { top, bottom } = item.getBoundingClientRect();
     const roomBelow = window.innerHeight - VIEWPORT_GAP - top;
     const roomAbove = bottom - VIEWPORT_GAP;
     const opensUp = el.offsetHeight > roomBelow && roomAbove > roomBelow;
     el.style.top = opensUp ? 'auto' : '';
     el.style.bottom = opensUp ? '0' : '';
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion()) {
+      return;
+    }
     el.play().catch(() => {});
   }
 

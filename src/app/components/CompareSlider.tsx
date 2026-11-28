@@ -37,7 +37,9 @@ export function CompareSlider({
 
   function splitAt(clientX: number) {
     const box = boxRef.current;
-    if (!box) return;
+    if (!box) {
+      return;
+    }
     const { left, width: boxWidth } = box.getBoundingClientRect();
     setSplit(Math.round(Math.min(100, Math.max(0, ((clientX - left) / boxWidth) * 100))));
   }
@@ -59,18 +61,24 @@ export function CompareSlider({
   }
 
   function onPointerMove(event: PointerEvent<HTMLDivElement>) {
-    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
+      return;
+    }
     dragged.current = true;
     setGliding(false);
     splitAt(event.clientX);
   }
 
   function onPointerUp(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== 'mouse' && !dragged.current) jumpTo(event.clientX);
+    if (event.pointerType !== 'mouse' && !dragged.current) {
+      jumpTo(event.clientX);
+    }
   }
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion()) {
+      return;
+    }
     boxRef.current?.querySelectorAll('video').forEach((video) => {
       video.play().catch(() => {});
     });

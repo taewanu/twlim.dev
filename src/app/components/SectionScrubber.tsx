@@ -73,12 +73,16 @@ export function SectionScrubber({
   useEffect(() => {
     const scroller = scrollerRef.current;
     const rail = railRef.current;
-    if (!scroller || !rail) return undefined;
+    if (!scroller || !rail) {
+      return undefined;
+    }
     const rebuild = () => setLayout(measure(scroller, rail.clientHeight));
     const onScroll = () => setScrollTop(scroller.scrollTop);
     const observer = new ResizeObserver(rebuild);
     observer.observe(scroller);
-    for (const child of scroller.children) observer.observe(child);
+    for (const child of scroller.children) {
+      observer.observe(child);
+    }
     scroller.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       observer.disconnect();
@@ -92,7 +96,9 @@ export function SectionScrubber({
   function track(event: PointerEvent) {
     const rail = railRef.current;
     const scroller = scrollerRef.current;
-    if (!rail || !scroller || ticks.length === 0) return;
+    if (!rail || !scroller || ticks.length === 0) {
+      return;
+    }
     const y = Math.min(
       rail.clientHeight,
       Math.max(0, event.clientY - rail.getBoundingClientRect().top),
@@ -107,12 +113,16 @@ export function SectionScrubber({
       }
     }
     // A press without movement is a click, which scrolls smoothly on release.
-    if (dragging.current && moved.current) scroller.scrollTop = next.pos;
+    if (dragging.current && moved.current) {
+      scroller.scrollTop = next.pos;
+    }
   }
 
   function release(event: PointerEvent) {
     dragging.current = false;
-    if (event.pointerType !== 'mouse') setPointerY(null);
+    if (event.pointerType !== 'mouse') {
+      setPointerY(null);
+    }
   }
 
   const section = snapped ? sections.findLastIndex(({ pos }) => pos <= snapped.pos + 1) : -1;
@@ -125,17 +135,23 @@ export function SectionScrubber({
       className="absolute top-1/2 right-3 h-90 w-10 -translate-y-1/2 cursor-ns-resize touch-none select-none"
       onPointerEnter={track}
       onPointerMove={(event) => {
-        if (dragging.current) moved.current = true;
+        if (dragging.current) {
+          moved.current = true;
+        }
         track(event);
       }}
       onPointerLeave={() => {
-        if (!dragging.current) setPointerY(null);
+        if (!dragging.current) {
+          setPointerY(null);
+        }
       }}
       onPointerDown={(event) => {
         dragging.current = true;
         moved.current = false;
         // Touch stays captured by the tapped label, so the iOS switch still receives the tap.
-        if (event.pointerType === 'mouse') event.currentTarget.setPointerCapture(event.pointerId);
+        if (event.pointerType === 'mouse') {
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }
         setTouch(event.pointerType !== 'mouse');
         track(event);
       }}
@@ -155,7 +171,9 @@ export function SectionScrubber({
             ? 0
             : LIFT * Math.exp(-((tick.y - pointerY) ** 2) / (2 * LIFT_SIGMA ** 2));
         let color = tick.major ? 'bg-muted' : 'bg-underline';
-        if (isCurrent || tick.pos < scrollTop) color = 'bg-text';
+        if (isCurrent || tick.pos < scrollTop) {
+          color = 'bg-text';
+        }
         return (
           <span
             key={tick.key}

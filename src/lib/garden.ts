@@ -35,7 +35,9 @@ export function noteSlugs() {
 
 export async function loadNote(slug: string) {
   const file = noteFiles().find((candidate) => slugOf(candidate) === slug);
-  if (!file) throw new Error(`No garden note for slug "${slug}"`);
+  if (!file) {
+    throw new Error(`No garden note for slug "${slug}"`);
+  }
 
   const note = NoteModule.safeParse(await import(`@/content/garden/${file}`));
   if (!note.success) {

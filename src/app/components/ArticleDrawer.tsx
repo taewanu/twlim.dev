@@ -37,7 +37,9 @@ function rowIdentity(row: HTMLElement): LastRead {
 
 // Back is safe only when that index page is the entry behind; before a direct visit it would leave the site.
 function isBehind(pathname: string) {
-  if (typeof navigation === 'undefined' || !navigation.currentEntry) return false;
+  if (typeof navigation === 'undefined' || !navigation.currentEntry) {
+    return false;
+  }
   const behind = navigation.entries()[navigation.currentEntry.index - 1];
   return behind?.url ? new URL(behind.url).pathname === pathname : false;
 }
@@ -81,8 +83,11 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
   const [preview, setPreview] = useState<{ href: string; title: string } | null>(null);
   const waiting = preview && preview.href !== shown?.href ? preview : null;
   const remember = useCallback((href: string, node: ReactNode) => {
-    if (href === loading.current) setIncoming({ href, node });
-    else setCommitted({ href, node });
+    if (href === loading.current) {
+      setIncoming({ href, node });
+    } else {
+      setCommitted({ href, node });
+    }
   }, []);
 
   const indexRef = useRef<HTMLDivElement>(null);
@@ -96,18 +101,25 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
   }, []);
   // After a direct visit or a link inside an article, the dot falls back to the first row for it.
   useLayoutEffect(() => {
-    if (!lastHref || lastTitle !== null) return;
+    if (!lastHref || lastTitle !== null) {
+      return;
+    }
     const row = indexRef.current?.querySelector<HTMLElement>(
       `[data-swipe-article="${CSS.escape(lastHref)}"]`,
     );
-    if (row) setUsedRow(rowIdentity(row));
+    if (row) {
+      setUsedRow(rowIdentity(row));
+    }
   }, [lastHref, lastTitle]);
   const sound = useTickSound();
   useSwipeHint(indexRef, onIndex);
 
   function goToIndex() {
-    if (isBehind(route.index)) router.back();
-    else router.push(route.index, { scroll: false });
+    if (isBehind(route.index)) {
+      router.back();
+    } else {
+      router.push(route.index, { scroll: false });
+    }
   }
 
   // A swipe opens the row it starts on; on empty space it reopens the last article.
@@ -128,31 +140,46 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
       clearTimeout(dropIncoming.current);
       setIncoming(null);
       const href = targetOf(row);
-      if (!href || href === committed?.href) return setPreview(null);
+      if (!href || href === committed?.href) {
+        return setPreview(null);
+      }
       // Opening the URL as the drag starts lets the page render under the finger.
       loading.current = href;
       setPreview({ href, title: row?.querySelector('a')?.textContent ?? '' });
       router.push(href, { scroll: false });
     },
     onCommit: (closing, row) => {
-      if (closing) return goToIndex();
+      if (closing) {
+        return goToIndex();
+      }
       markSwipeLearned();
-      if (row) setUsedRow(rowIdentity(row));
+      if (row) {
+        setUsedRow(rowIdentity(row));
+      }
       const href = targetOf(row);
       if (href === loading.current) {
         loading.current = null;
-        if (incoming) setCommitted(incoming);
+        if (incoming) {
+          setCommitted(incoming);
+        }
         setIncoming(null);
-      } else if (href) router.push(href, { scroll: false });
+      } else if (href) {
+        router.push(href, { scroll: false });
+      }
     },
     onSpringBack: (ms) => {
       const href = loading.current;
-      if (!href) return;
+      if (!href) {
+        return;
+      }
       loading.current = null;
       // The dot and an empty-space swipe still point at the article that was already open.
       setRoute((current) => ({ ...current, lastArticle: committed?.href ?? null }));
-      if (pathname === href) router.back();
-      else router.replace(route.index, { scroll: false });
+      if (pathname === href) {
+        router.back();
+      } else {
+        router.replace(route.index, { scroll: false });
+      }
       // The page stays in the panel until it has slid out of sight.
       dropIncoming.current = setTimeout(() => {
         setIncoming(null);
@@ -172,7 +199,9 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
             event.target instanceof Element
               ? event.target.closest<HTMLElement>('[data-swipe-article]')
               : null;
-          if (row) setUsedRow(rowIdentity(row));
+          if (row) {
+            setUsedRow(rowIdentity(row));
+          }
         }}
         data-open={open ? '' : undefined}
         className="touch-pan-y touch-pinch-zoom transition-[translate,opacity] duration-(--duration-drawer) ease-drawer [--index-shift:calc(var(--spacing-peek)-(100vw+min(var(--container-xl),100vw))/2)] motion-reduce:transition-none data-open:translate-x-(--index-shift) data-open:opacity-(--index-opacity)"
@@ -191,7 +220,9 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
         <Dialog.Root
           open={open}
           onOpenChange={(next) => {
-            if (!next) close();
+            if (!next) {
+              close();
+            }
           }}
         >
           <Dialog.Portal keepMounted>
