@@ -9,6 +9,7 @@ import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from '
 import { useDrawerDrag } from '@/hooks/use-drawer-drag';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { usePointerSwipe } from '@/hooks/use-pointer-swipe';
+import { usePrefetchArticles } from '@/hooks/use-prefetch-articles';
 import { markSwipeLearned, useSwipeHint } from '@/hooks/use-swipe-hint';
 import { useTickSound } from '@/hooks/use-tick-sound';
 import { useTrackpadSwipe } from '@/hooks/use-trackpad-swipe';
@@ -133,6 +134,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
   }, [lastHref, lastTitle]);
   const sound = useTickSound();
   useSwipeHint(indexRef, onIndex);
+  usePrefetchArticles(indexRef, hydrated);
 
   function goToIndex() {
     if (isBehind(route.index)) {
