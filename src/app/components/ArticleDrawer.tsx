@@ -10,6 +10,7 @@ import { useDrawerDrag } from '@/hooks/use-drawer-drag';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { usePointerSwipe } from '@/hooks/use-pointer-swipe';
 import { usePrefetchArticles } from '@/hooks/use-prefetch-articles';
+import { useScrollMemory } from '@/hooks/use-scroll-memory';
 import { markSwipeLearned, useSwipeHint } from '@/hooks/use-swipe-hint';
 import { useTickSound } from '@/hooks/use-tick-sound';
 import { useTrackpadSwipe } from '@/hooks/use-trackpad-swipe';
@@ -96,26 +97,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
   const scrollerRef = useRef<HTMLDivElement>(null);
   const fallbackRef = useRef<HTMLDivElement>(null);
   const handoffScroll = useRef(0);
-  // An article dropped for another one comes back where the reader left it.
-  const scrollPositions = useRef(new Map<string, number>());
-  const shownHref = shown?.href;
-  useLayoutEffect(() => {
-    const scroller = scrollerRef.current;
-    const saved = shownHref ? scrollPositions.current.get(shownHref) : undefined;
-    if (!scroller || !saved) {
-      return undefined;
-    }
-    // The panel can still be hidden here, and a hidden scroller can't scroll, so wait until it has a size.
-    const restore = new ResizeObserver(() => {
-      if (scroller.clientHeight === 0) {
-        return;
-      }
-      scroller.scrollTop = saved;
-      restore.disconnect();
-    });
-    restore.observe(scroller);
-    return () => restore.disconnect();
-  }, [shownHref]);
+  const rememberScroll = useScrollMemory(scrollerRef, shown?.href);
   // Runs in the hydration commit, so a reader who scrolled the server-rendered panel keeps their place.
   useLayoutEffect(() => {
     handoffScroll.current = fallbackRef.current?.scrollTop ?? 0;
@@ -275,7 +257,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
                           : undefined
                       }
                       onScroll={(event) =>
-                        scrollPositions.current.set(entry.href, event.currentTarget.scrollTop)
+                        rememberScroll(entry.href, event.currentTarget.scrollTop)
                       }
                       tabIndex={-1}
                       className={SCROLLER}
