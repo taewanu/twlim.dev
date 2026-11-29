@@ -9,6 +9,8 @@ import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from '
 import { useDrawerDrag } from '@/hooks/use-drawer-drag';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { usePointerSwipe } from '@/hooks/use-pointer-swipe';
+import { usePrefetchArticles } from '@/hooks/use-prefetch-articles';
+import { useScrollMemory } from '@/hooks/use-scroll-memory';
 import { markSwipeLearned, useSwipeHint } from '@/hooks/use-swipe-hint';
 import { useTickSound } from '@/hooks/use-tick-sound';
 import { useTrackpadSwipe } from '@/hooks/use-trackpad-swipe';
@@ -95,6 +97,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
   const scrollerRef = useRef<HTMLDivElement>(null);
   const fallbackRef = useRef<HTMLDivElement>(null);
   const handoffScroll = useRef(0);
+  const rememberScroll = useScrollMemory(scrollerRef, shown?.href);
   // Runs in the hydration commit, so a reader who scrolled the server-rendered panel keeps their place.
   useLayoutEffect(() => {
     handoffScroll.current = fallbackRef.current?.scrollTop ?? 0;
@@ -113,6 +116,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
   }, [lastHref, lastTitle]);
   const sound = useTickSound();
   useSwipeHint(indexRef, onIndex);
+  usePrefetchArticles(indexRef, hydrated);
 
   function goToIndex() {
     if (isBehind(route.index)) {
@@ -204,7 +208,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
           }
         }}
         data-open={open ? '' : undefined}
-        className="touch-pan-y touch-pinch-zoom transition-[translate,opacity] duration-(--duration-drawer) ease-drawer [--index-shift:calc(var(--spacing-peek)-(100vw+min(var(--container-xl),100vw))/2)] motion-reduce:transition-none data-open:translate-x-(--index-shift) data-open:opacity-(--index-opacity)"
+        className="touch-pan-y touch-pinch-zoom transition-[translate,opacity,filter] duration-(--duration-drawer) ease-drawer [--index-shift:calc(var(--spacing-peek)-(100vw+min(var(--container-xl),100vw))/2)] motion-reduce:transition-none data-open:translate-x-(--index-shift) data-open:opacity-(--index-opacity) data-open:not-data-swipe-arming:blur-(--index-blur)"
       >
         <LastReadContext value={lastRead}>{children}</LastReadContext>
       </div>
@@ -251,6 +255,9 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
                               }
                             }
                           : undefined
+                      }
+                      onScroll={(event) =>
+                        rememberScroll(entry.href, event.currentTarget.scrollTop)
                       }
                       tabIndex={-1}
                       className={SCROLLER}

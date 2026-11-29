@@ -25,7 +25,7 @@ type Options = {
 
 // How far a swiped row leans out ahead of the index; it eases into this, so it never races the panel.
 const ROW_LEAN = 56;
-const FADE_MS = 150;
+const FADE = 'opacity 150ms ease-out, filter 150ms ease-out';
 
 export type DrawerDrag = ReturnType<typeof createDrawerDrag>;
 
@@ -38,7 +38,7 @@ function releaseTransition(remaining: number, speed: number) {
   ms = Math.round(ms);
   const y1 = Math.min(1, (0.3 * speed * ms) / remaining);
   const easing = `${ms}ms cubic-bezier(0.3, ${y1.toFixed(3)}, 0.2, 1)`;
-  return { ms, transition: `translate ${easing}, opacity ${easing}` };
+  return { ms, transition: `translate ${easing}, opacity ${easing}, filter ${easing}` };
 }
 
 function createDrawerDrag(initial: Options) {
@@ -59,7 +59,7 @@ function createDrawerDrag(initial: Options) {
     return [panelRef.current, indexRef.current].filter((el): el is HTMLElement => el !== null);
   };
 
-  // The index reads its shift and dim from CSS variables, so the drag and the open state agree.
+  // The index reads its shift, dim and blur from CSS variables, so the drag and the open state agree.
   function paint(openness: number) {
     const { panelRef, indexRef } = current;
     if (panelRef.current) {
@@ -68,6 +68,10 @@ function createDrawerDrag(initial: Options) {
     if (indexRef.current) {
       indexRef.current.style.translate = `calc(var(--index-shift) * ${openness})`;
       indexRef.current.style.opacity = `calc(1 - (1 - var(--index-opacity)) * ${openness})`;
+      // A swiped row stays sharp, so its surroundings blur instead of the whole index.
+      indexRef.current.style.filter = drag?.row
+        ? 'none'
+        : `blur(calc(var(--index-blur) * ${openness}))`;
     }
   }
 
@@ -88,26 +92,33 @@ function createDrawerDrag(initial: Options) {
     return found;
   }
 
+  function fadeSurroundings(fade: boolean, transition: string) {
+    for (const el of faded) {
+      el.style.transition = transition;
+      el.style.opacity = fade ? 'var(--index-opacity)' : '';
+      el.style.filter = fade ? 'blur(var(--index-blur))' : '';
+    }
+  }
+
   function arm(row: HTMLElement) {
     current.indexRef.current?.setAttribute('data-swipe-arming', '');
     row.setAttribute('data-swipe-armed', '');
     row.style.transition = 'none';
     faded = surroundings(row);
-    for (const el of faded) {
-      el.style.transition = `opacity ${FADE_MS}ms ease-out`;
-      el.style.opacity = 'var(--index-opacity)';
-    }
+    fadeSurroundings(true, FADE);
   }
 
-  function disarm(row: HTMLElement, ms: number) {
-    current.indexRef.current?.removeAttribute('data-swipe-arming');
+  function releaseRow(row: HTMLElement, ms: number) {
     row.removeAttribute('data-swipe-armed');
     row.style.transition = `translate ${ms}ms var(--ease-drawer)`;
     row.style.translate = '';
     releasedRow = row;
-    for (const el of faded) {
-      el.style.opacity = '';
-    }
+  }
+
+  // Without the arming mark, the index's own open style dims and blurs it whole, swiped row included.
+  function disarm(transition: string) {
+    current.indexRef.current?.removeAttribute('data-swipe-arming');
+    fadeSurroundings(false, transition);
   }
 
   function clearReleaseTransitions() {
@@ -148,6 +159,7 @@ function createDrawerDrag(initial: Options) {
           });
         }
         clearTimeout(settle);
+        disarm('none');
         clearReleaseTransitions();
         for (const el of layers()) {
           el.style.transition = 'none';
@@ -185,15 +197,26 @@ function createDrawerDrag(initial: Options) {
         el.style.transition = prefersReducedMotion() ? 'none' : release.transition;
         el.style.translate = '';
         el.style.opacity = '';
+        el.style.filter = '';
       }
+      // A row swiped open stays sharp while the panel slides in, then the index blurs whole.
+      const opened = row !== null && commit && !closing;
       if (row) {
-        disarm(row, release.ms);
+        releaseRow(row, release.ms);
+      }
+      if (row && !opened) {
+        disarm(FADE);
       }
       settle = setTimeout(() => {
         for (const el of layers()) {
           el.style.transition = '';
         }
-        clearReleaseTransitions();
+        if (!opened) {
+          return clearReleaseTransitions();
+        }
+        const ms = prefersReducedMotion() ? 0 : drawerDuration();
+        disarm(`opacity ${ms}ms var(--ease-drawer), filter ${ms}ms var(--ease-drawer)`);
+        settle = setTimeout(clearReleaseTransitions, ms + 50);
       }, release.ms + 50);
       if (commit) {
         onCommit(closing, row);
