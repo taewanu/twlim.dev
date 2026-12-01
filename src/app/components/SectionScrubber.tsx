@@ -1,6 +1,13 @@
 "use client";
 
-import { type PointerEvent, type RefObject, useEffect, useRef, useState } from "react";
+import {
+  type PointerEvent,
+  type RefObject,
+  useCallback,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { vibrateTick } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
@@ -58,42 +65,50 @@ export function SectionScrubber({
   scrollerRef: RefObject<HTMLElement | null>;
   onSnap: () => void;
 }) {
-  const railRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   const moved = useRef(false);
   const [layout, setLayout] = useState<Layout>({ ticks: [], sections: [] });
-  const [scrollTop, setScrollTop] = useState(0);
   const [pointerY, setPointerY] = useState<number | null>(null);
   const [snapped, setSnapped] = useState<Tick | null>(null);
   const [touch, setTouch] = useState(false);
 
-  useEffect(() => {
-    const scroller = scrollerRef.current;
-    const rail = railRef.current;
-    if (!scroller || !rail) {
-      return undefined;
-    }
-    const rebuild = () => setLayout(measure(scroller, rail.clientHeight));
-    const onScroll = () => setScrollTop(scroller.scrollTop);
-    const observer = new ResizeObserver(rebuild);
-    observer.observe(scroller);
-    for (const child of scroller.children) {
-      observer.observe(child);
-    }
-    scroller.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      observer.disconnect();
-      scroller.removeEventListener("scroll", onScroll);
-    };
-  }, [scrollerRef]);
+  const subscribeToScroll = useCallback(
+    (notify: () => void) => {
+      const scroller = scrollerRef.current;
+      scroller?.addEventListener("scroll", notify, { passive: true });
+      return () => scroller?.removeEventListener("scroll", notify);
+    },
+    [scrollerRef],
+  );
+  const scrollTop = useSyncExternalStore(
+    subscribeToScroll,
+    () => scrollerRef.current?.scrollTop ?? 0,
+    () => 0,
+  );
+
+  const measureOnResize = useCallback(
+    (rail: HTMLDivElement | null) => {
+      const scroller = scrollerRef.current;
+      if (!rail || !scroller) {
+        return undefined;
+      }
+      const observer = new ResizeObserver(() => setLayout(measure(scroller, rail.clientHeight)));
+      observer.observe(scroller);
+      for (const child of scroller.children) {
+        observer.observe(child);
+      }
+      return () => observer.disconnect();
+    },
+    [scrollerRef],
+  );
 
   const { ticks, sections } = layout;
   const current = ticks.length > 0 ? nearest(ticks, "pos", scrollTop) : null;
 
-  function track(event: PointerEvent) {
-    const rail = railRef.current;
+  function track(event: PointerEvent<HTMLDivElement>) {
+    const rail = event.currentTarget;
     const scroller = scrollerRef.current;
-    if (!rail || !scroller || ticks.length === 0) {
+    if (!scroller || ticks.length === 0) {
       return;
     }
     const y = Math.min(
@@ -125,7 +140,7 @@ export function SectionScrubber({
 
   return (
     <div
-      ref={railRef}
+      ref={measureOnResize}
       aria-hidden="true"
       data-swipe-ignore
       className="absolute top-1/2 right-3 h-90 w-10 -translate-y-1/2 cursor-ns-resize touch-none select-none"

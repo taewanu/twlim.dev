@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { type MouseEvent, useCallback, useRef } from "react";
 
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -17,12 +17,10 @@ export function Clip({
   width?: number;
   height?: number;
 }) {
-  const ref = useRef<HTMLVideoElement>(null);
   const pausedByReader = useRef(false);
   const size = height > width * 1.5 ? "w-[240px]" : "w-full";
 
-  useEffect(() => {
-    const video = ref.current;
+  const playWhileVisible = useCallback((video: HTMLVideoElement | null) => {
     if (!video || prefersReducedMotion()) {
       return undefined;
     }
@@ -37,8 +35,8 @@ export function Clip({
     return () => observer.disconnect();
   }, []);
 
-  function toggle() {
-    const video = ref.current;
+  function toggle(event: MouseEvent<HTMLButtonElement>) {
+    const video = event.currentTarget.querySelector("video");
     if (!video) {
       return;
     }
@@ -59,7 +57,7 @@ export function Clip({
         className={`block cursor-pointer ${size}`}
       >
         <video
-          ref={ref}
+          ref={playWhileVisible}
           src={src}
           poster={poster}
           width={width}
