@@ -20,7 +20,6 @@ export const metadata: Metadata = {
   description: "Software Developer",
 };
 
-// Mirrors --color-bg in globals.css, since a meta tag can't read a CSS variable.
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#fdfdfc" },

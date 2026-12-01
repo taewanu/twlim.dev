@@ -49,7 +49,6 @@ export function CompareSlider({
     splitAt(clientX);
   }
 
-  // Touch waits for a sideways move or a tap, so a vertical scroll that starts on the frame leaves the split alone.
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     event.currentTarget.setPointerCapture(event.pointerId);
     inputRef.current?.focus({ preventScroll: true });

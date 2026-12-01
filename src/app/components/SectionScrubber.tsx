@@ -20,7 +20,6 @@ type Tick = { key: string; pos: number; y: number; major: boolean };
 type Section = { pos: number; label: string };
 type Layout = { ticks: Tick[]; sections: Section[] };
 
-// Each tick's height on the rail maps linearly to a scroll position in the article.
 function measure(scroller: HTMLElement, railHeight: number): Layout {
   const range = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
   const contentTop = scroller.getBoundingClientRect().top - scroller.scrollTop;
@@ -52,7 +51,6 @@ function nearest(ticks: Tick[], key: "pos" | "y", value: number) {
   );
 }
 
-/** A rail of ticks beside the article: hover to read section names, click to jump, drag to scrub. */
 export function SectionScrubber({
   scrollerRef,
   onSnap,
@@ -69,7 +67,6 @@ export function SectionScrubber({
   const [snapped, setSnapped] = useState<Tick | null>(null);
   const [touch, setTouch] = useState(false);
 
-  // Rebuild when the article's height changes, such as when images load or the window resizes.
   useEffect(() => {
     const scroller = scrollerRef.current;
     const rail = railRef.current;
@@ -112,7 +109,6 @@ export function SectionScrubber({
         vibrateTick();
       }
     }
-    // A press without movement is a click, which scrolls smoothly on release.
     if (dragging.current && moved.current) {
       scroller.scrollTop = next.pos;
     }
@@ -148,7 +144,6 @@ export function SectionScrubber({
       onPointerDown={(event) => {
         dragging.current = true;
         moved.current = false;
-        // Touch stays captured by the tapped label, so the iOS switch still receives the tap.
         if (event.pointerType === "mouse") {
           event.currentTarget.setPointerCapture(event.pointerId);
         }
@@ -194,7 +189,6 @@ export function SectionScrubber({
         <span
           className={cn(
             "pointer-events-none absolute right-full mr-2.5 -translate-y-1/2 rounded-sm bg-bg px-2 py-0.5 text-meta whitespace-nowrap text-text outline outline-underline",
-            // Under a finger, lift the label up and away from the thumb and make it bigger.
             touch && "mr-3 -translate-y-[calc(50%+--spacing(8))] px-3 py-1.5 text-tip-touch",
           )}
           style={{ top: snapped.y }}

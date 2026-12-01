@@ -1,9 +1,5 @@
 import { type RefObject, useLayoutEffect, useRef } from "react";
 
-/**
- * Brings an article back where the reader left it, after reading another. Call the returned
- * function from each article's scroll handler.
- */
 export function useScrollMemory(
   scrollerRef: RefObject<HTMLElement | null>,
   shownHref: string | undefined,
@@ -15,7 +11,6 @@ export function useScrollMemory(
     if (!scroller || !saved) {
       return undefined;
     }
-    // Waits for the scroller to have a size: the panel can still be hidden here, and a hidden scroller can't scroll.
     const restore = new ResizeObserver(() => {
       if (scroller.clientHeight === 0) {
         return;
