@@ -15,6 +15,7 @@ export default defineConfig({
     ignorePatterns: ['.next/', 'next-env.d.ts'],
     options: {
       typeAware: true,
+      reportUnusedDisableDirectives: 'error',
     },
     rules: {
       'react/rules-of-hooks': 'error',
@@ -49,7 +50,7 @@ export default defineConfig({
       'eslint/no-var': 'error',
       'eslint/prefer-const': 'error',
       'import/no-default-export': 'error',
-      'import/no-unassigned-import': ['warn', { allow: ['**/*.css'] }],
+      'import/no-unassigned-import': ['warn', { allow: ['**/*.css', 'server-only'] }],
       'unicorn/filename-case': ['error', { cases: { kebabCase: true, pascalCase: true } }],
       'unicorn/no-abusive-eslint-disable': 'error',
     },
