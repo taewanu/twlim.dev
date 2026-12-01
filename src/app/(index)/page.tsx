@@ -6,7 +6,6 @@ import { PreviewItem } from "@/app/components/PreviewItem";
 import { TextLink } from "@/app/components/TextLink";
 import { loadPlantedNotes } from "@/lib/garden";
 
-// Stays mounted under an open article: on client navigation, Next keeps the active page of this slot.
 export async function Home() {
   const notes = await loadPlantedNotes();
 

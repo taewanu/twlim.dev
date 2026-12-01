@@ -9,7 +9,6 @@ import {
 } from "./pointer-gesture";
 import { swipeRowAt } from "./swipe-row";
 
-/** Lets touch and mouse drags drive the drawer until the signal aborts. */
 export function listenForPointerSwipes(drag: DrawerDrag, signal: AbortSignal) {
   let press: {
     id: number;
@@ -104,7 +103,6 @@ export function listenForPointerSwipes(drag: DrawerDrag, signal: AbortSignal) {
   signal.addEventListener("abort", unmarkSwiping);
 }
 
-/** Shows the grabbing cursor and holds off text selection while a mouse swipe moves the panel. */
 function markSwiping() {
   getSelection()?.removeAllRanges();
   document.documentElement.dataset.swiping = "";
@@ -119,7 +117,6 @@ function swallowClick(event: MouseEvent) {
   event.stopPropagation();
 }
 
-/** The press that ended a swipe must not also follow the row's link or dismiss the panel. */
 function swallowNextClick() {
   addEventListener("click", swallowClick, { capture: true, once: true });
   setTimeout(() => removeEventListener("click", swallowClick, { capture: true }));

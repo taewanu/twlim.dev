@@ -4,7 +4,6 @@ import { createContext, use } from "react";
 
 export type LastRead = { href: string; title: string | null };
 
-/** The row a swipe on empty space reopens, or null while the drawer is open. */
 export const LastReadContext = createContext<LastRead | null>(null);
 
 export function LastReadDot({ href, title }: { href: string; title: string }) {

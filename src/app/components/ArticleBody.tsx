@@ -10,7 +10,6 @@ export function ArticleBody({
   children,
 }: {
   title: string;
-  /** The id that names the drawer's dialog; a stand-in shown over the real article passes none. */
   titleId?: string | null;
   meta?: ReactNode;
   lang?: string;

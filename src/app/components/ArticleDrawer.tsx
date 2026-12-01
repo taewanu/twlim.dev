@@ -37,7 +37,6 @@ function rowIdentity(row: HTMLElement): LastRead {
   };
 }
 
-// Back is safe only when that index page is the entry behind; before a direct visit it would leave the site.
 function isBehind(pathname: string) {
   if (typeof navigation === "undefined" || !navigation.currentEntry) {
     return false;
@@ -46,10 +45,6 @@ function isBehind(pathname: string) {
   return behind?.url ? new URL(behind.url).pathname === pathname : false;
 }
 
-/**
- * Opens an article as a centered panel over the index page it was opened from, which slides left
- * until only its right edge shows. The URL decides what is open; gestures and the close button navigate.
- */
 export function ArticleDrawer({ article, children }: { article: ReactNode; children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -60,7 +55,6 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
     index: onIndex ? pathname : "/",
     lastArticle: onIndex ? null : pathname,
   });
-  // Follows the URL, but flips ahead of a navigation so the slide starts without waiting for it.
   const [open, setOpen] = useState(!onIndex);
   if (route.pathname !== pathname) {
     setRoute({
@@ -70,18 +64,15 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
     });
     setOpen(!onIndex);
   }
-  // The article the panel holds, plus the one an opening swipe is loading under the finger.
   const [committed, setCommitted] = useState<Article | null>(null);
   const [incoming, setIncoming] = useState<Article | null>(null);
   const loading = useRef<string | null>(null);
   const dropIncoming = useRef<ReturnType<typeof setTimeout>>(undefined);
   const shown = incoming ?? committed;
-  // Two rows can link to the same article, so the dot remembers which one the reader used.
   const [usedRow, setUsedRow] = useState<LastRead | null>(null);
   const lastHref = open ? null : route.lastArticle;
   const lastTitle = usedRow && usedRow.href === lastHref ? usedRow.title : null;
   const lastRead = lastHref ? { href: lastHref, title: lastTitle } : null;
-  // Until a swiped article's page arrives, the panel shows its title.
   const [preview, setPreview] = useState<{ href: string; title: string } | null>(null);
   const waiting = preview && preview.href !== shown?.href ? preview : null;
   const remember = useCallback((href: string, node: ReactNode) => {
@@ -98,11 +89,9 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
   const fallbackRef = useRef<HTMLDivElement>(null);
   const handoffScroll = useRef(0);
   const rememberScroll = useScrollMemory(scrollerRef, shown?.href);
-  // Runs in the hydration commit, so a reader who scrolled the server-rendered panel keeps their place.
   useLayoutEffect(() => {
     handoffScroll.current = fallbackRef.current?.scrollTop ?? 0;
   }, []);
-  // After a direct visit or a link inside an article, the dot falls back to the first row for it.
   useLayoutEffect(() => {
     if (!lastHref || lastTitle !== null) {
       return;
@@ -126,7 +115,6 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
     }
   }
 
-  // A swipe opens the row it starts on; on empty space it reopens the last article.
   const targetOf = (row: HTMLElement | null) => row?.dataset.swipeArticle ?? route.lastArticle;
 
   function close() {
@@ -147,7 +135,6 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
       if (!href || href === committed?.href) {
         return setPreview(null);
       }
-      // Opening the URL as the drag starts lets the page render under the finger.
       loading.current = href;
       setPreview({ href, title: row?.querySelector("a")?.textContent ?? "" });
       router.push(href, { scroll: false });
@@ -177,14 +164,12 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
         return;
       }
       loading.current = null;
-      // The dot and an empty-space swipe still point at the article that was already open.
       setRoute((current) => ({ ...current, lastArticle: committed?.href ?? null }));
       if (pathname === href) {
         router.back();
       } else {
         router.replace(route.index, { scroll: false });
       }
-      // The page stays in the panel until it has slid out of sight.
       dropIncoming.current = setTimeout(() => {
         setIncoming(null);
         setPreview(null);
@@ -213,7 +198,6 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
         <LastReadContext value={lastRead}>{children}</LastReadContext>
       </div>
 
-      {/* The slot renders here before and after hydration, so Next never remounts the article. */}
       <div className={!hydrated && open ? PANEL : "hidden"}>
         <div ref={fallbackRef} className={SCROLLER}>
           {article}
@@ -237,7 +221,6 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
               aria-labelledby={ARTICLE_TITLE_ID}
               className={`${PANEL} data-ending-style:translate-x-[100vw] data-starting-style:translate-x-[100vw]`}
             >
-              {/* Incoming comes first, so its title wins the shared id; the committed one stays mounted, hidden. */}
               {[incoming, committed].map(
                 (entry) =>
                   entry &&

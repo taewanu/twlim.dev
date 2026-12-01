@@ -31,7 +31,6 @@ export function IndexItem({
     >
       <span>
         {swipeable && <LastReadDot href={href} title={title} />}
-        {/* The link stretches over the whole row, so a click or a drag anywhere on it acts on the link. */}
         <TextLink
           href={href}
           {...linkProps}
@@ -40,7 +39,6 @@ export function IndexItem({
           {title}
         </TextLink>
         <span className="text-muted"> · {summary}</span>
-        {/* Children stay siblings of the link so they can react to its peer hover and focus. */}
         {children}
       </span>
       {aside && <span className="shrink-0 text-muted">{aside}</span>}

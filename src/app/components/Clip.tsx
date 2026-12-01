@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 
 import { prefersReducedMotion } from "@/lib/motion";
 
-// Loops like a GIF while on screen, but holds still for reduced motion and pauses on tap.
 export function Clip({
   src,
   poster,
@@ -22,7 +21,6 @@ export function Clip({
   const pausedByReader = useRef(false);
   const size = height > width * 1.5 ? "w-[240px]" : "w-full";
 
-  // A closed article panel stays mounted, so its clips would otherwise keep playing out of sight.
   useEffect(() => {
     const video = ref.current;
     if (!video || prefersReducedMotion()) {

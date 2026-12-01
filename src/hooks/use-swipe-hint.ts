@@ -4,7 +4,6 @@ import { prefersReducedMotion } from "@/lib/motion";
 
 const LEARNED_KEY = "drawer-swipe-learned";
 const SHOWN_KEY = "drawer-swipe-hint-shown";
-// Readers who never swipe stop seeing the hint after this many visits.
 const MAX_SHOWINGS = 3;
 const DELAY_MS = 1200;
 const BOUNCES: Keyframe[] = [
@@ -16,13 +15,10 @@ const BOUNCES: Keyframe[] = [
   { translate: "0", offset: 1 },
 ];
 
-/** Records that the reader opened an article by swiping, so the hint stops. */
 export function markSwipeLearned() {
   try {
     localStorage.setItem(LEARNED_KEY, "1");
-  } catch {
-    // Blocked storage only means the hint may show again.
-  }
+  } catch {}
 }
 
 function readShowings() {
@@ -36,7 +32,6 @@ function readShowings() {
   }
 }
 
-/** Nudges the first article row on screen twice after an index page loads, to show rows can be swiped. */
 export function useSwipeHint(indexRef: RefObject<HTMLElement | null>, onIndex: boolean) {
   const loadedOnIndex = useRef(onIndex);
   useEffect(() => {
@@ -49,7 +44,6 @@ export function useSwipeHint(indexRef: RefObject<HTMLElement | null>, onIndex: b
     }
     const timer = setTimeout(() => {
       const index = indexRef.current;
-      // A bounce during a drag or under the open panel would fight the swipe or go unseen.
       if (!index || index.hasAttribute("data-open") || index.hasAttribute("data-swipe-arming")) {
         return;
       }
@@ -62,9 +56,7 @@ export function useSwipeHint(indexRef: RefObject<HTMLElement | null>, onIndex: b
       }
       try {
         localStorage.setItem(SHOWN_KEY, String(showings + 1));
-      } catch {
-        // Blocked storage only means the count doesn't advance.
-      }
+      } catch {}
       row.animate(BOUNCES, { duration: 1100 });
     }, DELAY_MS);
     return () => clearTimeout(timer);
