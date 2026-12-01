@@ -2,7 +2,7 @@
 
 import { ChevronsLeftRight } from 'lucide-react';
 import Image from 'next/image';
-import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from 'react';
+import { type PointerEvent, useEffect, useRef, useState } from 'react';
 
 import { prefersReducedMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -115,12 +115,10 @@ export function CompareSlider({
     <figure className="my-6">
       <div
         ref={boxRef}
-        style={
-          {
-            aspectRatio: `${width} / ${height}`,
-            '--split': `${split}%`,
-          } as CSSProperties
-        }
+        style={{
+          aspectRatio: `${width} / ${height}`,
+          '--split': `${split}%`,
+        }}
         className={cn(
           'relative cursor-ew-resize touch-pan-y overflow-hidden rounded-lg border border-underline select-none [-webkit-touch-callout:none]',
           size,
