@@ -60,6 +60,9 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
   const dropPreview = useRef<ReturnType<typeof setTimeout>>(undefined);
   const lastRead = open ? null : route.lastArticle;
   const [preview, setPreview] = useState<{ href: string; title: string } | null>(null);
+  if (preview && preview.href === route.slotArticle) {
+    setPreview(null);
+  }
   const waiting = preview && preview.href !== route.slotArticle ? preview : null;
 
   const indexRef = useRef<HTMLDivElement>(null);
