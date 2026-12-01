@@ -1,6 +1,5 @@
 "use client";
 
-import { Dialog } from "@base-ui/react/dialog";
 import { Toggle } from "@base-ui/react/toggle";
 import { Volume2, VolumeX, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
@@ -18,17 +17,14 @@ import { ARTICLE_TITLE_ID, isIndexPage } from "@/lib/article";
 
 import { ArticleBody } from "./ArticleBody";
 import { LastReadContext } from "./LastReadDot";
-import { RememberArticleContext } from "./RememberArticle";
 import { SectionScrubber } from "./SectionScrubber";
 
 const PANEL =
-  "fixed inset-0 mx-auto w-drawer max-w-full bg-bg text-text outline-none transition-[translate] duration-(--duration-drawer) ease-drawer motion-reduce:transition-none";
+  "fixed inset-0 m-auto h-dvh max-h-none w-drawer max-w-full border-0 bg-bg p-0 text-text outline-none transition-[translate,display,overlay] transition-discrete duration-(--duration-drawer) ease-drawer backdrop:bg-transparent not-open:translate-x-[100vw] starting:open:translate-x-[100vw] motion-reduce:transition-none";
 const SCROLLER =
   "h-full touch-pan-y touch-pinch-zoom overflow-y-auto overscroll-contain outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 const CHROME_BUTTON =
   "flex size-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-code-bg hover:text-text focus-visible:outline-1 focus-visible:outline-muted";
-
-type Article = { href: string; node: ReactNode };
 
 function isBehind(pathname: string) {
   if (typeof navigation === "undefined" || !navigation.currentEntry) {
@@ -47,6 +43,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
     pathname,
     index: onIndex ? pathname : "/",
     lastArticle: onIndex ? null : pathname,
+    slotArticle: onIndex ? null : pathname,
   });
   const [open, setOpen] = useState(!onIndex);
   if (route.pathname !== pathname) {
@@ -54,38 +51,43 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
       pathname,
       index: onIndex ? pathname : route.index,
       lastArticle: onIndex ? route.lastArticle : pathname,
+      slotArticle: onIndex ? route.slotArticle : pathname,
     });
     setOpen(!onIndex);
   }
-  const [committed, setCommitted] = useState<Article | null>(null);
-  const [incoming, setIncoming] = useState<Article | null>(null);
   const loading = useRef<string | null>(null);
-  const dropIncoming = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const shown = incoming ?? committed;
+  const beforeSwipe = useRef<string | null>(null);
+  const dropPreview = useRef<ReturnType<typeof setTimeout>>(undefined);
   const lastRead = open ? null : route.lastArticle;
   const [preview, setPreview] = useState<{ href: string; title: string } | null>(null);
-  const waiting = preview && preview.href !== shown?.href ? preview : null;
-  const remember = useCallback((href: string, node: ReactNode) => {
-    if (href === loading.current) {
-      setIncoming({ href, node });
-    } else {
-      setCommitted({ href, node });
-    }
-  }, []);
+  const waiting = preview && preview.href !== route.slotArticle ? preview : null;
 
   const indexRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDialogElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const handoffScroll = useRef(0);
-  const captureHandoffScroll = useCallback((fallback: HTMLDivElement | null) => {
-    if (fallback) {
-      handoffScroll.current = fallback.scrollTop;
-    }
-  }, []);
-  const rememberScroll = useScrollMemory(scrollerRef, shown?.href);
+  const rememberScroll = useScrollMemory(scrollerRef, route.slotArticle ?? undefined);
   const sound = useTickSound();
   useSwipeHint(indexRef, onIndex);
   usePrefetchArticles(indexRef, hydrated);
+
+  const syncDialog = useCallback(
+    (dialog: HTMLDialogElement | null) => {
+      panelRef.current = dialog;
+      if (!dialog || !hydrated) {
+        return;
+      }
+      if (open && !dialog.matches(":modal")) {
+        if (dialog.open) {
+          dialog.close();
+        }
+        dialog.showModal();
+        scrollerRef.current?.focus({ preventScroll: true });
+      } else if (!open && dialog.open) {
+        dialog.close();
+      }
+    },
+    [open, hydrated],
+  );
 
   function goToIndex() {
     if (isBehind(route.index)) {
@@ -109,10 +111,10 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
     setOpen,
     canOpen: (row) => targetOf(row) !== null,
     onOpenStart: (row) => {
-      clearTimeout(dropIncoming.current);
-      setIncoming(null);
+      clearTimeout(dropPreview.current);
+      beforeSwipe.current = route.lastArticle;
       const href = targetOf(row);
-      if (!href || href === committed?.href) {
+      if (!href || href === route.slotArticle) {
         return setPreview(null);
       }
       loading.current = href;
@@ -127,10 +129,6 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
       const href = targetOf(row);
       if (href === loading.current) {
         loading.current = null;
-        if (incoming) {
-          setCommitted(incoming);
-        }
-        setIncoming(null);
       } else if (href) {
         router.push(href, { scroll: false });
       }
@@ -141,23 +139,20 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
         return;
       }
       loading.current = null;
-      setRoute((current) => ({ ...current, lastArticle: committed?.href ?? null }));
+      setRoute((current) => ({ ...current, lastArticle: beforeSwipe.current }));
       if (pathname === href) {
         router.back();
       } else {
         router.replace(route.index, { scroll: false });
       }
-      dropIncoming.current = setTimeout(() => {
-        setIncoming(null);
-        setPreview(null);
-      }, ms);
+      dropPreview.current = setTimeout(() => setPreview(null), ms);
     },
   });
   usePointerSwipe(drag, hydrated);
   useTrackpadSwipe(drag, hydrated);
 
   return (
-    <RememberArticleContext value={remember}>
+    <>
       <div
         ref={indexRef}
         data-open={open ? "" : undefined}
@@ -166,89 +161,59 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
         <LastReadContext value={lastRead}>{children}</LastReadContext>
       </div>
 
-      <div className={!hydrated && open ? PANEL : "hidden"}>
-        <div ref={captureHandoffScroll} className={SCROLLER}>
-          {article}
-        </div>
-      </div>
-
-      {hydrated && (
-        <Dialog.Root
-          open={open}
-          onOpenChange={(next) => {
-            if (!next) {
-              close();
+      <dialog
+        ref={syncDialog}
+        open={hydrated ? undefined : open}
+        aria-labelledby={ARTICLE_TITLE_ID}
+        closedby="any"
+        onCancel={(event) => {
+          event.preventDefault();
+          close();
+        }}
+        className={PANEL}
+      >
+        <div
+          key={route.slotArticle ?? "none"}
+          ref={scrollerRef}
+          onScroll={(event) => {
+            if (route.slotArticle) {
+              rememberScroll(route.slotArticle, event.currentTarget.scrollTop);
             }
           }}
+          tabIndex={-1}
+          className={SCROLLER}
         >
-          <Dialog.Portal keepMounted>
-            <Dialog.Backdrop className="fixed inset-0 cursor-pointer touch-pan-y touch-pinch-zoom" />
-            <Dialog.Popup
-              ref={panelRef}
-              initialFocus={scrollerRef}
-              aria-labelledby={ARTICLE_TITLE_ID}
-              className={`${PANEL} data-ending-style:translate-x-[100vw] data-starting-style:translate-x-[100vw]`}
-            >
-              {[incoming, committed].map(
-                (entry) =>
-                  entry &&
-                  !(entry === committed && incoming?.href === committed.href) && (
-                    <div
-                      key={`scroller:${entry.href}`}
-                      hidden={entry !== shown}
-                      ref={
-                        entry === shown
-                          ? (scroller) => {
-                              scrollerRef.current = scroller;
-                              if (scroller && handoffScroll.current) {
-                                scroller.scrollTop = handoffScroll.current;
-                                handoffScroll.current = 0;
-                              }
-                            }
-                          : undefined
-                      }
-                      onScroll={(event) =>
-                        rememberScroll(entry.href, event.currentTarget.scrollTop)
-                      }
-                      tabIndex={-1}
-                      className={SCROLLER}
-                    >
-                      {entry.node}
-                    </div>
-                  ),
-              )}
+          {article}
+        </div>
 
-              {waiting && (
-                <div className="absolute inset-0 overflow-hidden bg-bg">
-                  <ArticleBody title={waiting.title} titleId={null} />
-                </div>
-              )}
+        {waiting && (
+          <div className="absolute inset-0 overflow-hidden bg-bg">
+            <ArticleBody title={waiting.title} titleId={null} />
+          </div>
+        )}
 
-              <div className="absolute top-4 right-4 flex gap-1">
-                <Toggle
-                  pressed={sound.enabled}
-                  onPressedChange={sound.setEnabled}
-                  aria-label="Scrubber sound"
-                  className={CHROME_BUTTON}
-                >
-                  {sound.enabled ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
-                </Toggle>
-                <Dialog.Close aria-label="Close" className={CHROME_BUTTON}>
-                  <X className="size-4" />
-                </Dialog.Close>
-              </div>
+        <div className="absolute top-4 right-4 flex gap-1">
+          <Toggle
+            pressed={sound.enabled}
+            onPressedChange={sound.setEnabled}
+            aria-label="Scrubber sound"
+            className={CHROME_BUTTON}
+          >
+            {sound.enabled ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+          </Toggle>
+          <button type="button" onClick={close} aria-label="Close" className={CHROME_BUTTON}>
+            <X className="size-4" />
+          </button>
+        </div>
 
-              {shown && !waiting && (
-                <SectionScrubber
-                  key={`scrubber:${shown.href}`}
-                  scrollerRef={scrollerRef}
-                  onSnap={() => sound.play()}
-                />
-              )}
-            </Dialog.Popup>
-          </Dialog.Portal>
-        </Dialog.Root>
-      )}
-    </RememberArticleContext>
+        {hydrated && route.slotArticle && !waiting && (
+          <SectionScrubber
+            key={`scrubber:${route.slotArticle}`}
+            scrollerRef={scrollerRef}
+            onSnap={() => sound.play()}
+          />
+        )}
+      </dialog>
+    </>
   );
 }
