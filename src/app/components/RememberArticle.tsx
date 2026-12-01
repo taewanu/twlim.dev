@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+// oxlint-disable-next-line eslint/no-restricted-imports -- the drawer copies the server-rendered article only through this commit-time handoff until its structure is redesigned; expires 2026-12-31.
 import { createContext, type ReactNode, use, useLayoutEffect } from "react";
 
 import { useHydrated } from "@/hooks/use-hydrated";

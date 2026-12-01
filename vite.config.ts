@@ -46,6 +46,19 @@ export default defineConfig({
       "eslint/no-array-constructor": "error",
       "eslint/no-console": "error",
       "eslint/no-fallthrough": "error",
+      "eslint/no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "react",
+              importNames: ["useEffect", "useLayoutEffect", "useInsertionEffect"],
+              message:
+                "Components may not run effects. Derive the value during render, handle it in the event that caused it, set up DOM work in a ref callback, or read an external source with useSyncExternalStore.",
+            },
+          ],
+        },
+      ],
       "eslint/no-var": "error",
       "eslint/prefer-const": "error",
       "import/no-default-export": "error",
@@ -62,6 +75,12 @@ export default defineConfig({
         ],
         rules: {
           "import/no-default-export": "off",
+        },
+      },
+      {
+        files: ["src/hooks/**", "**/*.d.ts"],
+        rules: {
+          "eslint/no-restricted-imports": "off",
         },
       },
     ],
