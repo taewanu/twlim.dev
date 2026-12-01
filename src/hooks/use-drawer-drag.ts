@@ -1,7 +1,10 @@
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useState } from "react";
 import { flushSync } from "react-dom";
 
+import type { Drawer } from "@/lib/drawer";
 import { prefersReducedMotion } from "@/lib/motion";
+
+import { swipeRowOf } from "./use-drawer";
 
 function drawerDuration() {
   const value = getComputedStyle(document.documentElement).getPropertyValue("--duration-drawer");
@@ -10,14 +13,9 @@ function drawerDuration() {
 }
 
 type Options = {
-  open: boolean;
   panelRef: RefObject<HTMLElement | null>;
   indexRef: RefObject<HTMLElement | null>;
-  setOpen: (open: boolean) => void;
-  canOpen: (row: HTMLElement | null) => boolean;
-  onOpenStart: (row: HTMLElement | null) => void;
-  onCommit: (closing: boolean, row: HTMLElement | null) => void;
-  onSpringBack: (ms: number) => void;
+  drawer: Drawer;
 };
 
 const ROW_LEAN = 56;
@@ -36,8 +34,7 @@ function releaseTransition(remaining: number, speed: number) {
   return { ms, transition: `translate ${easing}, opacity ${easing}, filter ${easing}` };
 }
 
-function createDrawerDrag(initial: Options) {
-  let current = initial;
+function createDrawerDrag(current: Options) {
   let drag: {
     closing: boolean;
     row: HTMLElement | null;
@@ -123,25 +120,19 @@ function createDrawerDrag(initial: Options) {
   }
 
   return {
-    isOpen: () => current.open,
+    isOpen: () => current.drawer.isOpen(),
 
-    canOpen: (row: HTMLElement | null) => current.canOpen(row),
-
-    update(next: Options) {
-      current = next;
-    },
+    canOpen: (row: HTMLElement | null) => current.drawer.canOpen(swipeRowOf(row)),
 
     move(travel: number, time: number, row: HTMLElement | null = null) {
       if (!drag) {
-        const { open, setOpen, canOpen, onOpenStart } = current;
+        const { drawer } = current;
+        const open = drawer.isOpen();
         if (!open) {
-          if (!canOpen(row)) {
+          if (!drawer.canOpen(swipeRowOf(row))) {
             return { progress: 0, speed: 0 };
           }
-          flushSync(() => {
-            onOpenStart(row);
-            setOpen(true);
-          });
+          flushSync(() => drawer.startOpening(swipeRowOf(row)));
         }
         clearTimeout(settle);
         disarm("none");
@@ -175,14 +166,13 @@ function createDrawerDrag(initial: Options) {
       const remaining = Math.max(1, (commit ? 1 - progress : progress) * innerWidth);
       const release = releaseTransition(remaining, Math.max(0, commit ? speed : -speed));
 
-      const { setOpen, onCommit } = current;
       for (const el of layers()) {
         el.style.transition = prefersReducedMotion() ? "none" : release.transition;
         el.style.translate = "";
         el.style.opacity = "";
         el.style.filter = "";
       }
-      flushSync(() => setOpen(closing !== commit));
+      flushSync(() => current.drawer.release(closing, commit));
       const opened = row !== null && commit && !closing;
       if (row) {
         releaseRow(row, release.ms);
@@ -201,19 +191,11 @@ function createDrawerDrag(initial: Options) {
         disarm(`opacity ${ms}ms var(--ease-drawer), filter ${ms}ms var(--ease-drawer)`);
         settle = setTimeout(clearReleaseTransitions, ms + 50);
       }, release.ms + 50);
-      if (commit) {
-        onCommit(closing, row);
-      } else if (!closing) {
-        current.onSpringBack(release.ms);
-      }
     },
   };
 }
 
 export function useDrawerDrag(options: Options): DrawerDrag {
   const [drag] = useState(() => createDrawerDrag(options));
-  useEffect(() => {
-    drag.update(options);
-  });
   return drag;
 }
