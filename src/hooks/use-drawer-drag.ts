@@ -33,10 +33,7 @@ function releaseTransition(remaining: number, speed: number) {
   ms = Math.round(ms);
   const y1 = Math.min(1, (0.3 * speed * ms) / remaining);
   const easing = `${ms}ms cubic-bezier(0.3, ${y1.toFixed(3)}, 0.2, 1)`;
-  return {
-    ms,
-    transition: `translate ${easing}, opacity ${easing}, filter ${easing}, display ${ms}ms allow-discrete, overlay ${ms}ms allow-discrete`,
-  };
+  return { ms, transition: `translate ${easing}, opacity ${easing}, filter ${easing}` };
 }
 
 function createDrawerDrag(initial: Options) {

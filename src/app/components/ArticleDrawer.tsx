@@ -20,7 +20,7 @@ import { LastReadContext } from "./LastReadDot";
 import { SectionScrubber } from "./SectionScrubber";
 
 const PANEL =
-  "fixed inset-0 m-auto h-dvh max-h-none w-drawer max-w-full border-0 bg-bg p-0 text-text outline-none transition-[translate,display,overlay] transition-discrete duration-(--duration-drawer) ease-drawer backdrop:bg-transparent not-open:translate-x-[100vw] starting:open:translate-x-[100vw] motion-reduce:transition-none";
+  "fixed inset-0 m-auto h-dvh max-h-none w-drawer max-w-full border-0 bg-bg p-0 text-text outline-none transition-[translate] duration-(--duration-drawer) ease-drawer backdrop:bg-transparent data-offscreen:translate-x-[100vw] motion-reduce:transition-none";
 const SCROLLER =
   "h-full touch-pan-y touch-pinch-zoom overflow-y-auto overscroll-contain outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 const CHROME_BUTTON =
@@ -70,20 +70,40 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
   useSwipeHint(indexRef, onIndex);
   usePrefetchArticles(indexRef, hydrated);
 
+  const slidingOut = useRef<AbortController | null>(null);
   const syncDialog = useCallback(
     (dialog: HTMLDialogElement | null) => {
       panelRef.current = dialog;
       if (!dialog || !hydrated) {
         return;
       }
-      if (open && !dialog.matches(":modal")) {
-        if (dialog.open) {
-          dialog.close();
+      if (open) {
+        slidingOut.current?.abort();
+        slidingOut.current = null;
+        if (!dialog.matches(":modal")) {
+          const shownByServer = dialog.open;
+          if (shownByServer) {
+            dialog.close();
+          } else {
+            dialog.setAttribute("data-offscreen", "");
+          }
+          dialog.showModal();
+          void getComputedStyle(dialog).translate;
+          scrollerRef.current?.focus({ preventScroll: true });
         }
-        dialog.showModal();
-        scrollerRef.current?.focus({ preventScroll: true });
-      } else if (!open && dialog.open) {
-        dialog.close();
+        dialog.removeAttribute("data-offscreen");
+      } else if (dialog.open && !slidingOut.current) {
+        const slideOut = new AbortController();
+        slidingOut.current = slideOut;
+        dialog.setAttribute("data-offscreen", "");
+        void Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished)).then(
+          () => {
+            if (!slideOut.signal.aborted) {
+              slidingOut.current = null;
+              dialog.close();
+            }
+          },
+        );
       }
     },
     [open, hydrated],
