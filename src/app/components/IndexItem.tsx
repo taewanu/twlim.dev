@@ -1,10 +1,10 @@
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from "react";
 
-import { opensInDrawer } from '@/lib/article';
-import { cn } from '@/lib/utils';
+import { opensInDrawer } from "@/lib/article";
+import { cn } from "@/lib/utils";
 
-import { LastReadDot } from './LastReadDot';
-import { TextLink } from './TextLink';
+import { LastReadDot } from "./LastReadDot";
+import { TextLink } from "./TextLink";
 
 export function IndexItem({
   href,
@@ -20,14 +20,14 @@ export function IndexItem({
   summary: ReactNode;
   aside?: ReactNode;
   className?: string;
-  linkProps?: Omit<ComponentProps<'a'>, 'href' | 'children'>;
+  linkProps?: Omit<ComponentProps<"a">, "href" | "children">;
   children?: ReactNode;
 }) {
   const swipeable = opensInDrawer(href);
   return (
     <li
       data-swipe-article={swipeable ? href : undefined}
-      className={cn('relative', aside && 'flex justify-between gap-6', className)}
+      className={cn("relative", aside && "flex justify-between gap-6", className)}
     >
       <span>
         {swipeable && <LastReadDot href={href} title={title} />}
@@ -35,7 +35,7 @@ export function IndexItem({
         <TextLink
           href={href}
           {...linkProps}
-          className={cn('after:absolute after:inset-0', linkProps?.className)}
+          className={cn("after:absolute after:inset-0", linkProps?.className)}
         >
           {title}
         </TextLink>

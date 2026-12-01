@@ -22,7 +22,7 @@ export type PressFacts = {
 };
 
 /** Which swipe a press may start, or null when the press belongs to the page. */
-export function startPointer(press: PressFacts): 'close' | 'open' | null {
+export function startPointer(press: PressFacts): "close" | "open" | null {
   if (press.ignored) {
     return null;
   }
@@ -34,13 +34,13 @@ export function startPointer(press: PressFacts): 'close' | 'open' | null {
   }
   if (press.open) {
     // A mouse drag on the article's text selects it.
-    return !press.touch && press.onArticleText ? null : 'close';
+    return !press.touch && press.onArticleText ? null : "close";
   }
   // A touch on empty space reopens the last article; a mouse there selects text.
   if (!press.touch && !press.onRow) {
     return null;
   }
-  return press.canOpen ? 'open' : null;
+  return press.canOpen ? "open" : null;
 }
 
 /** One press that may become a swipe, from pointerdown to pointerup. */
@@ -49,7 +49,7 @@ export type PointerGesture = {
   y: number;
   /** Whether the gesture closes the drawer; fixed when it starts. */
   closing: boolean;
-  axis: 'x' | 'y' | null;
+  axis: "x" | "y" | null;
   /** Whether the panel has started to follow the pointer. */
   moving: boolean;
   /** After a commit the rest of the press does nothing. */
@@ -57,10 +57,10 @@ export type PointerGesture = {
 };
 
 export type PointerStep =
-  | { type: 'wait' }
-  | { type: 'abandon' }
-  | { type: 'drag'; travel: number; first: boolean }
-  | { type: 'commit'; travel: number; first: boolean };
+  | { type: "wait" }
+  | { type: "abandon" }
+  | { type: "drag"; travel: number; first: boolean }
+  | { type: "commit"; travel: number; first: boolean };
 
 /** How far a mouse or trackpad swipe travels before it finishes by itself, so a wide screen needs no longer drag than a narrow one. */
 export function autoCommitDistance(viewportWidth: number) {
@@ -74,36 +74,36 @@ export function stepPointer(
   { commitAt }: { commitAt: number },
 ): [PointerGesture, PointerStep] {
   if (gesture.committed) {
-    return [gesture, { type: 'wait' }];
+    return [gesture, { type: "wait" }];
   }
   const dx = x - gesture.x;
   const dy = y - gesture.y;
   let { axis } = gesture;
   if (!axis) {
     if (Math.hypot(dx, dy) < AXIS_LOCK) {
-      return [gesture, { type: 'wait' }];
+      return [gesture, { type: "wait" }];
     }
-    axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
   }
   // A vertical drag is a scroll or a text selection, not a swipe.
-  if (axis === 'y') {
-    return [{ ...gesture, axis }, { type: 'abandon' }];
+  if (axis === "y") {
+    return [{ ...gesture, axis }, { type: "abandon" }];
   }
   const travel = Math.max(0, gesture.closing ? dx : -dx);
   // A pull the other way, such as selecting a title rightward, never moves the panel.
   if (!gesture.moving && travel === 0) {
-    return [{ ...gesture, axis }, { type: 'wait' }];
+    return [{ ...gesture, axis }, { type: "wait" }];
   }
   const first = !gesture.moving;
   if (travel >= commitAt) {
     return [
       { ...gesture, axis, moving: true, committed: true },
-      { type: 'commit', travel, first },
+      { type: "commit", travel, first },
     ];
   }
   return [
     { ...gesture, axis, moving: true },
-    { type: 'drag', travel, first },
+    { type: "drag", travel, first },
   ];
 }
 

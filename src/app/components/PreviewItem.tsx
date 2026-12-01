@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { useRef } from 'react';
+import { useRef } from "react";
 
-import { prefersReducedMotion } from '@/lib/motion';
+import { prefersReducedMotion } from "@/lib/motion";
 
-import { IndexItem } from './IndexItem';
+import { IndexItem } from "./IndexItem";
 
 const VIEWPORT_GAP = 24;
 
@@ -25,7 +25,7 @@ export function PreviewItem({
 
   function show() {
     const el = video.current;
-    const item = el?.closest('li');
+    const item = el?.closest("li");
     if (!el || !item) {
       return;
     }
@@ -33,8 +33,8 @@ export function PreviewItem({
     const roomBelow = window.innerHeight - VIEWPORT_GAP - top;
     const roomAbove = bottom - VIEWPORT_GAP;
     const opensUp = el.offsetHeight > roomBelow && roomAbove > roomBelow;
-    el.style.top = opensUp ? 'auto' : '';
-    el.style.bottom = opensUp ? '0' : '';
+    el.style.top = opensUp ? "auto" : "";
+    el.style.bottom = opensUp ? "0" : "";
     if (prefersReducedMotion()) {
       return;
     }
@@ -52,7 +52,7 @@ export function PreviewItem({
       summary={summary}
       className="relative"
       linkProps={{
-        className: 'peer',
+        className: "peer",
         onMouseEnter: show,
         onMouseLeave: hide,
         onFocus: show,

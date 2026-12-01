@@ -1,8 +1,8 @@
-import type { Metadata } from 'next';
+import type { Metadata } from "next";
 
-import { Article } from '@/app/components/Article';
-import { TextLink } from '@/app/components/TextLink';
-import { loadNote, noteSlugs } from '@/lib/garden';
+import { Article } from "@/app/components/Article";
+import { TextLink } from "@/app/components/TextLink";
+import { loadNote, noteSlugs } from "@/lib/garden";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -30,7 +30,7 @@ export async function GardenNote({ params }: Props) {
         <>
           <TextLink href="/garden/about" className="capitalize">
             {meta.stage}
-          </TextLink>{' '}
+          </TextLink>{" "}
           · Planted {meta.planted} · Tended {meta.tended}
         </>
       }

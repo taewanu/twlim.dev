@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { ChevronsLeftRight } from 'lucide-react';
-import Image from 'next/image';
-import { type PointerEvent, useEffect, useRef, useState } from 'react';
+import { ChevronsLeftRight } from "lucide-react";
+import Image from "next/image";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
 
-import { prefersReducedMotion } from '@/lib/motion';
-import { cn } from '@/lib/utils';
+import { prefersReducedMotion } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 type Media = { src: string; alt: string; poster?: string };
 
@@ -17,8 +17,8 @@ export function CompareSlider({
   width,
   height,
   caption,
-  beforeLabel = 'Before',
-  afterLabel = 'After',
+  beforeLabel = "Before",
+  afterLabel = "After",
 }: {
   before: Media;
   after: Media;
@@ -33,7 +33,7 @@ export function CompareSlider({
   const boxRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const dragged = useRef(false);
-  const size = height > width * 1.5 ? 'w-[240px]' : 'w-full';
+  const size = height > width * 1.5 ? "w-[240px]" : "w-full";
 
   function splitAt(clientX: number) {
     const box = boxRef.current;
@@ -54,7 +54,7 @@ export function CompareSlider({
     event.currentTarget.setPointerCapture(event.pointerId);
     inputRef.current?.focus({ preventScroll: true });
     dragged.current = false;
-    if (event.pointerType === 'mouse') {
+    if (event.pointerType === "mouse") {
       event.preventDefault();
       jumpTo(event.clientX);
     }
@@ -70,7 +70,7 @@ export function CompareSlider({
   }
 
   function onPointerUp(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== 'mouse' && !dragged.current) {
+    if (event.pointerType !== "mouse" && !dragged.current) {
       jumpTo(event.clientX);
     }
   }
@@ -79,7 +79,7 @@ export function CompareSlider({
     if (prefersReducedMotion()) {
       return;
     }
-    boxRef.current?.querySelectorAll('video').forEach((video) => {
+    boxRef.current?.querySelectorAll("video").forEach((video) => {
       video.play().catch(() => {});
     });
   }, []);
@@ -109,7 +109,7 @@ export function CompareSlider({
     );
 
   const pill =
-    'pointer-events-none absolute top-2 rounded-full bg-bg/80 px-2 py-0.5 text-meta text-text';
+    "pointer-events-none absolute top-2 rounded-full bg-bg/80 px-2 py-0.5 text-meta text-text";
 
   return (
     <figure className="my-6">
@@ -117,10 +117,10 @@ export function CompareSlider({
         ref={boxRef}
         style={{
           aspectRatio: `${width} / ${height}`,
-          '--split': `${split}%`,
+          "--split": `${split}%`,
         }}
         className={cn(
-          'relative cursor-ew-resize touch-pan-y overflow-hidden rounded-lg border border-underline select-none [-webkit-touch-callout:none]',
+          "relative cursor-ew-resize touch-pan-y overflow-hidden rounded-lg border border-underline select-none [-webkit-touch-callout:none]",
           size,
         )}
         data-swipe-ignore
@@ -146,8 +146,8 @@ export function CompareSlider({
         {layer(before)}
         <div
           className={cn(
-            'absolute inset-0 [clip-path:inset(0_0_0_var(--split))]',
-            gliding && 'motion-safe:transition-[clip-path] motion-safe:duration-150',
+            "absolute inset-0 [clip-path:inset(0_0_0_var(--split))]",
+            gliding && "motion-safe:transition-[clip-path] motion-safe:duration-150",
           )}
         >
           {layer(after)}
@@ -156,8 +156,8 @@ export function CompareSlider({
         <span className={`${pill} right-2`}>{afterLabel}</span>
         <div
           className={cn(
-            'pointer-events-none absolute inset-y-0 left-(--split) w-px -translate-x-1/2 bg-bg outline outline-text/25 peer-focus-visible:*:outline-2 peer-focus-visible:*:outline-offset-2 peer-focus-visible:*:outline-text',
-            gliding && 'motion-safe:transition-[left] motion-safe:duration-150',
+            "pointer-events-none absolute inset-y-0 left-(--split) w-px -translate-x-1/2 bg-bg outline outline-text/25 peer-focus-visible:*:outline-2 peer-focus-visible:*:outline-offset-2 peer-focus-visible:*:outline-text",
+            gliding && "motion-safe:transition-[left] motion-safe:duration-150",
           )}
         >
           <span className="absolute top-1/2 left-1/2 grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-text bg-bg text-text">

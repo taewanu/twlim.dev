@@ -1,15 +1,15 @@
-import 'server-only';
-import { readdirSync } from 'node:fs';
-import path from 'node:path';
+import "server-only";
+import { readdirSync } from "node:fs";
+import path from "node:path";
 
-import type { MDXContent, MDXModule } from 'mdx/types';
-import { z } from 'zod';
+import type { MDXContent, MDXModule } from "mdx/types";
+import { z } from "zod";
 
-const GARDEN_DIR = path.join(process.cwd(), 'src/content/garden');
+const GARDEN_DIR = path.join(process.cwd(), "src/content/garden");
 
 const NoteMeta = z.object({
   title: z.string().min(1),
-  stage: z.enum(['seed', 'sapling', 'mallorn']),
+  stage: z.enum(["seed", "sapling", "mallorn"]),
   planted: z.iso.date(),
   tended: z.iso.date(),
   topics: z.array(z.string()),
@@ -18,7 +18,7 @@ const NoteMeta = z.object({
 export type NoteMeta = z.infer<typeof NoteMeta>;
 
 const NoteModule = z.object({
-  default: z.custom<MDXContent>((value) => typeof value === 'function'),
+  default: z.custom<MDXContent>((value) => typeof value === "function"),
   frontmatter: NoteMeta,
 }) satisfies z.ZodType<MDXModule>;
 
@@ -27,7 +27,7 @@ function noteFiles() {
 }
 
 function slugOf(file: string) {
-  return file.replace(/\.mdx?$/, '');
+  return file.replace(/\.mdx?$/, "");
 }
 
 export function noteSlugs() {
