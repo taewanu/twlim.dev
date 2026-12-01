@@ -49,20 +49,14 @@ function categorize(code: number): keyof typeof ICONS {
 }
 
 export function Weather() {
-  const { data } = useSWR(
-    WEATHER_URL,
-    async (url: string) => {
-      const response = await fetch(url);
-      // An overloaded API answers with an error body, which has no weather in it.
-      if (!response.ok) {
-        throw new Error(`Weather API answered ${response.status}`);
-      }
-      return WeatherResponse.parse(await response.json());
-    },
-    {
-      onError: (err) => console.error('Weather fetch failed:', err),
-    },
-  );
+  const { data } = useSWR(WEATHER_URL, async (url: string) => {
+    const response = await fetch(url);
+    // An overloaded API answers with an error body, which has no weather in it.
+    if (!response.ok) {
+      throw new Error(`Weather API answered ${response.status}`);
+    }
+    return WeatherResponse.parse(await response.json());
+  });
 
   if (!data) {
     return null;
