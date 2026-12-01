@@ -33,7 +33,10 @@ function releaseTransition(remaining: number, speed: number) {
   ms = Math.round(ms);
   const y1 = Math.min(1, (0.3 * speed * ms) / remaining);
   const easing = `${ms}ms cubic-bezier(0.3, ${y1.toFixed(3)}, 0.2, 1)`;
-  return { ms, transition: `translate ${easing}, opacity ${easing}, filter ${easing}` };
+  return {
+    ms,
+    transition: `translate ${easing}, opacity ${easing}, filter ${easing}, display ${ms}ms allow-discrete, overlay ${ms}ms allow-discrete`,
+  };
 }
 
 function createDrawerDrag(initial: Options) {
@@ -176,13 +179,13 @@ function createDrawerDrag(initial: Options) {
       const release = releaseTransition(remaining, Math.max(0, commit ? speed : -speed));
 
       const { setOpen, onCommit } = current;
-      flushSync(() => setOpen(closing !== commit));
       for (const el of layers()) {
         el.style.transition = prefersReducedMotion() ? "none" : release.transition;
         el.style.translate = "";
         el.style.opacity = "";
         el.style.filter = "";
       }
+      flushSync(() => setOpen(closing !== commit));
       const opened = row !== null && commit && !closing;
       if (row) {
         releaseRow(row, release.ms);
