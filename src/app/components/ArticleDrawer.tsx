@@ -4,7 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Toggle } from "@base-ui/react/toggle";
 import { Volume2, VolumeX, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useRef, useState } from "react";
 
 import { useDrawerDrag } from "@/hooks/use-drawer-drag";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -17,7 +17,7 @@ import { useTrackpadSwipe } from "@/hooks/use-trackpad-swipe";
 import { ARTICLE_TITLE_ID, isIndexPage } from "@/lib/article";
 
 import { ArticleBody } from "./ArticleBody";
-import { type LastRead, LastReadContext } from "./LastReadDot";
+import { LastReadContext } from "./LastReadDot";
 import { RememberArticleContext } from "./RememberArticle";
 import { SectionScrubber } from "./SectionScrubber";
 
@@ -29,13 +29,6 @@ const CHROME_BUTTON =
   "flex size-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-code-bg hover:text-text focus-visible:outline-1 focus-visible:outline-muted";
 
 type Article = { href: string; node: ReactNode };
-
-function rowIdentity(row: HTMLElement): LastRead {
-  return {
-    href: row.dataset.swipeArticle ?? "",
-    title: row.querySelector("a")?.textContent ?? null,
-  };
-}
 
 function isBehind(pathname: string) {
   if (typeof navigation === "undefined" || !navigation.currentEntry) {
@@ -69,10 +62,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
   const loading = useRef<string | null>(null);
   const dropIncoming = useRef<ReturnType<typeof setTimeout>>(undefined);
   const shown = incoming ?? committed;
-  const [usedRow, setUsedRow] = useState<LastRead | null>(null);
-  const lastHref = open ? null : route.lastArticle;
-  const lastTitle = usedRow && usedRow.href === lastHref ? usedRow.title : null;
-  const lastRead = lastHref ? { href: lastHref, title: lastTitle } : null;
+  const lastRead = open ? null : route.lastArticle;
   const [preview, setPreview] = useState<{ href: string; title: string } | null>(null);
   const waiting = preview && preview.href !== shown?.href ? preview : null;
   const remember = useCallback((href: string, node: ReactNode) => {
@@ -93,17 +83,6 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
     }
   }, []);
   const rememberScroll = useScrollMemory(scrollerRef, shown?.href);
-  useLayoutEffect(() => {
-    if (!lastHref || lastTitle !== null) {
-      return;
-    }
-    const row = indexRef.current?.querySelector<HTMLElement>(
-      `[data-swipe-article="${CSS.escape(lastHref)}"]`,
-    );
-    if (row) {
-      setUsedRow(rowIdentity(row));
-    }
-  }, [lastHref, lastTitle]);
   const sound = useTickSound();
   useSwipeHint(indexRef, onIndex);
   usePrefetchArticles(indexRef, hydrated);
@@ -145,9 +124,6 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
         return goToIndex();
       }
       markSwipeLearned();
-      if (row) {
-        setUsedRow(rowIdentity(row));
-      }
       const href = targetOf(row);
       if (href === loading.current) {
         loading.current = null;
@@ -184,15 +160,6 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
     <RememberArticleContext value={remember}>
       <div
         ref={indexRef}
-        onClickCapture={(event) => {
-          const row =
-            event.target instanceof Element
-              ? event.target.closest<HTMLElement>("[data-swipe-article]")
-              : null;
-          if (row) {
-            setUsedRow(rowIdentity(row));
-          }
-        }}
         data-open={open ? "" : undefined}
         className="touch-pan-y touch-pinch-zoom transition-[translate,opacity,filter] duration-(--duration-drawer) ease-drawer [--index-shift:calc(var(--spacing-peek)-(100vw+min(var(--container-xl),100vw))/2)] motion-reduce:transition-none data-open:translate-x-(--index-shift) data-open:opacity-(--index-opacity) data-open:not-data-swipe-arming:blur-(--index-blur)"
       >

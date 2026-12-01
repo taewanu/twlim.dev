@@ -30,7 +30,7 @@ export function IndexItem({
       className={cn("relative", aside && "flex justify-between gap-6", className)}
     >
       <span>
-        {swipeable && <LastReadDot href={href} title={title} />}
+        {swipeable && <LastReadDot href={href} />}
         <TextLink
           href={href}
           {...linkProps}

@@ -2,13 +2,10 @@
 
 import { createContext, use } from "react";
 
-export type LastRead = { href: string; title: string | null };
+export const LastReadContext = createContext<string | null>(null);
 
-export const LastReadContext = createContext<LastRead | null>(null);
-
-export function LastReadDot({ href, title }: { href: string; title: string }) {
-  const last = use(LastReadContext);
-  if (last?.href !== href || last.title !== title) {
+export function LastReadDot({ href }: { href: string }) {
+  if (use(LastReadContext) !== href) {
     return null;
   }
   return (
