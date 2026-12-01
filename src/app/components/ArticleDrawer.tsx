@@ -86,12 +86,13 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
   const indexRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const fallbackRef = useRef<HTMLDivElement>(null);
   const handoffScroll = useRef(0);
-  const rememberScroll = useScrollMemory(scrollerRef, shown?.href);
-  useLayoutEffect(() => {
-    handoffScroll.current = fallbackRef.current?.scrollTop ?? 0;
+  const captureHandoffScroll = useCallback((fallback: HTMLDivElement | null) => {
+    if (fallback) {
+      handoffScroll.current = fallback.scrollTop;
+    }
   }, []);
+  const rememberScroll = useScrollMemory(scrollerRef, shown?.href);
   useLayoutEffect(() => {
     if (!lastHref || lastTitle !== null) {
       return;
@@ -199,7 +200,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
       </div>
 
       <div className={!hydrated && open ? PANEL : "hidden"}>
-        <div ref={fallbackRef} className={SCROLLER}>
+        <div ref={captureHandoffScroll} className={SCROLLER}>
           {article}
         </div>
       </div>

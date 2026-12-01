@@ -2,7 +2,7 @@
 
 import { ChevronsLeftRight } from "lucide-react";
 import Image from "next/image";
-import { type PointerEvent, useEffect, useRef, useState } from "react";
+import { type PointerEvent, useRef, useState } from "react";
 
 import { prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,12 @@ import { cn } from "@/lib/utils";
 type Media = { src: string; alt: string; poster?: string };
 
 const isVideo = (src: string) => /\.(mp4|webm)$/i.test(src);
+
+function autoplay(video: HTMLVideoElement | null) {
+  if (video && !prefersReducedMotion()) {
+    video.play().catch(() => {});
+  }
+}
 
 export function CompareSlider({
   before,
@@ -74,18 +80,10 @@ export function CompareSlider({
     }
   }
 
-  useEffect(() => {
-    if (prefersReducedMotion()) {
-      return;
-    }
-    boxRef.current?.querySelectorAll("video").forEach((video) => {
-      video.play().catch(() => {});
-    });
-  }, []);
-
   const layer = (media: Media) =>
     isVideo(media.src) ? (
       <video
+        ref={autoplay}
         src={media.src}
         poster={media.poster}
         aria-label={media.alt}
