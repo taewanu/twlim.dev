@@ -1,4 +1,4 @@
-import { type RefObject, useLayoutEffect, useRef } from 'react';
+import { type RefObject, useLayoutEffect, useRef } from "react";
 
 /**
  * Brings an article back where the reader left it, after reading another. Call the returned

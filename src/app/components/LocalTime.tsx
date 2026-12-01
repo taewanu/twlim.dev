@@ -1,19 +1,19 @@
-'use client';
+"use client";
 
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from "react";
 
-import { Weather } from './Weather';
+import { Weather } from "./Weather";
 
 function formatTime(date: Date): string {
   return date
-    .toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
+    .toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
       hour12: true,
-      timeZone: 'America/Vancouver',
+      timeZone: "America/Vancouver",
     })
     .toLowerCase()
-    .replace(' ', '');
+    .replace(" ", "");
 }
 
 function subscribe(callback: () => void) {

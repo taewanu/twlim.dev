@@ -1,25 +1,25 @@
-import { type RefObject, useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useRef } from "react";
 
-import { prefersReducedMotion } from '@/lib/motion';
+import { prefersReducedMotion } from "@/lib/motion";
 
-const LEARNED_KEY = 'drawer-swipe-learned';
-const SHOWN_KEY = 'drawer-swipe-hint-shown';
+const LEARNED_KEY = "drawer-swipe-learned";
+const SHOWN_KEY = "drawer-swipe-hint-shown";
 // Readers who never swipe stop seeing the hint after this many visits.
 const MAX_SHOWINGS = 3;
 const DELAY_MS = 1200;
 const BOUNCES: Keyframe[] = [
-  { translate: '0', offset: 0 },
-  { translate: '-16px', offset: 0.2, easing: 'ease-in' },
-  { translate: '0', offset: 0.42, easing: 'ease-out' },
-  { translate: '-9px', offset: 0.6, easing: 'ease-in' },
-  { translate: '0', offset: 0.8 },
-  { translate: '0', offset: 1 },
+  { translate: "0", offset: 0 },
+  { translate: "-16px", offset: 0.2, easing: "ease-in" },
+  { translate: "0", offset: 0.42, easing: "ease-out" },
+  { translate: "-9px", offset: 0.6, easing: "ease-in" },
+  { translate: "0", offset: 0.8 },
+  { translate: "0", offset: 1 },
 ];
 
 /** Records that the reader opened an article by swiping, so the hint stops. */
 export function markSwipeLearned() {
   try {
-    localStorage.setItem(LEARNED_KEY, '1');
+    localStorage.setItem(LEARNED_KEY, "1");
   } catch {
     // Blocked storage only means the hint may show again.
   }
@@ -50,10 +50,10 @@ export function useSwipeHint(indexRef: RefObject<HTMLElement | null>, onIndex: b
     const timer = setTimeout(() => {
       const index = indexRef.current;
       // A bounce during a drag or under the open panel would fight the swipe or go unseen.
-      if (!index || index.hasAttribute('data-open') || index.hasAttribute('data-swipe-arming')) {
+      if (!index || index.hasAttribute("data-open") || index.hasAttribute("data-swipe-arming")) {
         return;
       }
-      const row = [...index.querySelectorAll('[data-swipe-article]')].find((candidate) => {
+      const row = [...index.querySelectorAll("[data-swipe-article]")].find((candidate) => {
         const box = candidate.getBoundingClientRect();
         return box.top >= 0 && box.bottom <= innerHeight;
       });

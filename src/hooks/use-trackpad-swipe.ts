@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect } from "react";
 
-import { listenForTrackpadSwipes } from '@/lib/trackpad-swipe';
+import { listenForTrackpadSwipes } from "@/lib/trackpad-swipe";
 
-import type { DrawerDrag } from './use-drawer-drag';
+import type { DrawerDrag } from "./use-drawer-drag";
 
 /** A two-finger horizontal swipe drives the same drag as touch. */
 export function useTrackpadSwipe(drag: DrawerDrag, enabled: boolean) {

@@ -13,7 +13,7 @@ export function HapticSwitch() {
       <input
         type="checkbox"
         tabIndex={-1}
-        ref={(input) => input?.setAttribute('switch', '')}
+        ref={(input) => input?.setAttribute("switch", "")}
         onClick={(event) => event.stopPropagation()}
         className="invisible absolute m-0 size-px"
       />

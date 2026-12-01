@@ -1,15 +1,15 @@
-import type { MDXComponents } from 'mdx/types';
-import Image from 'next/image';
+import type { MDXComponents } from "mdx/types";
+import Image from "next/image";
 
-import { Clip } from '@/app/components/Clip';
-import { CompareSlider } from '@/app/components/CompareSlider';
-import { TextLink } from '@/app/components/TextLink';
+import { Clip } from "@/app/components/Clip";
+import { CompareSlider } from "@/app/components/CompareSlider";
+import { TextLink } from "@/app/components/TextLink";
 
 const components: MDXComponents = {
   Clip,
   CompareSlider,
   Image,
-  a: ({ href = '', children }) => <TextLink href={href}>{children}</TextLink>,
+  a: ({ href = "", children }) => <TextLink href={href}>{children}</TextLink>,
   h2: ({ children, id }) => (
     <h2
       id={id}

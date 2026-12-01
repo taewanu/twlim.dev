@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { usePathname } from 'next/navigation';
-import { createContext, type ReactNode, use, useLayoutEffect } from 'react';
+import { usePathname } from "next/navigation";
+import { createContext, type ReactNode, use, useLayoutEffect } from "react";
 
-import { useHydrated } from '@/hooks/use-hydrated';
+import { useHydrated } from "@/hooks/use-hydrated";
 
 export const RememberArticleContext = createContext<(href: string, article: ReactNode) => void>(
   () => {},

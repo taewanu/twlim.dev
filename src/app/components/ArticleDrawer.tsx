@@ -1,45 +1,45 @@
-'use client';
+"use client";
 
-import { Dialog } from '@base-ui/react/dialog';
-import { Toggle } from '@base-ui/react/toggle';
-import { Volume2, VolumeX, X } from 'lucide-react';
-import { usePathname, useRouter } from 'next/navigation';
-import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { Dialog } from "@base-ui/react/dialog";
+import { Toggle } from "@base-ui/react/toggle";
+import { Volume2, VolumeX, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react";
 
-import { useDrawerDrag } from '@/hooks/use-drawer-drag';
-import { useHydrated } from '@/hooks/use-hydrated';
-import { usePointerSwipe } from '@/hooks/use-pointer-swipe';
-import { usePrefetchArticles } from '@/hooks/use-prefetch-articles';
-import { useScrollMemory } from '@/hooks/use-scroll-memory';
-import { markSwipeLearned, useSwipeHint } from '@/hooks/use-swipe-hint';
-import { useTickSound } from '@/hooks/use-tick-sound';
-import { useTrackpadSwipe } from '@/hooks/use-trackpad-swipe';
-import { ARTICLE_TITLE_ID, isIndexPage } from '@/lib/article';
+import { useDrawerDrag } from "@/hooks/use-drawer-drag";
+import { useHydrated } from "@/hooks/use-hydrated";
+import { usePointerSwipe } from "@/hooks/use-pointer-swipe";
+import { usePrefetchArticles } from "@/hooks/use-prefetch-articles";
+import { useScrollMemory } from "@/hooks/use-scroll-memory";
+import { markSwipeLearned, useSwipeHint } from "@/hooks/use-swipe-hint";
+import { useTickSound } from "@/hooks/use-tick-sound";
+import { useTrackpadSwipe } from "@/hooks/use-trackpad-swipe";
+import { ARTICLE_TITLE_ID, isIndexPage } from "@/lib/article";
 
-import { ArticleBody } from './ArticleBody';
-import { type LastRead, LastReadContext } from './LastReadDot';
-import { RememberArticleContext } from './RememberArticle';
-import { SectionScrubber } from './SectionScrubber';
+import { ArticleBody } from "./ArticleBody";
+import { type LastRead, LastReadContext } from "./LastReadDot";
+import { RememberArticleContext } from "./RememberArticle";
+import { SectionScrubber } from "./SectionScrubber";
 
 const PANEL =
-  'fixed inset-0 mx-auto w-drawer max-w-full bg-bg text-text outline-none transition-[translate] duration-(--duration-drawer) ease-drawer motion-reduce:transition-none';
+  "fixed inset-0 mx-auto w-drawer max-w-full bg-bg text-text outline-none transition-[translate] duration-(--duration-drawer) ease-drawer motion-reduce:transition-none";
 const SCROLLER =
-  'h-full touch-pan-y touch-pinch-zoom overflow-y-auto overscroll-contain outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
+  "h-full touch-pan-y touch-pinch-zoom overflow-y-auto overscroll-contain outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 const CHROME_BUTTON =
-  'flex size-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-code-bg hover:text-text focus-visible:outline-1 focus-visible:outline-muted';
+  "flex size-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-code-bg hover:text-text focus-visible:outline-1 focus-visible:outline-muted";
 
 type Article = { href: string; node: ReactNode };
 
 function rowIdentity(row: HTMLElement): LastRead {
   return {
-    href: row.dataset.swipeArticle ?? '',
-    title: row.querySelector('a')?.textContent ?? null,
+    href: row.dataset.swipeArticle ?? "",
+    title: row.querySelector("a")?.textContent ?? null,
   };
 }
 
 // Back is safe only when that index page is the entry behind; before a direct visit it would leave the site.
 function isBehind(pathname: string) {
-  if (typeof navigation === 'undefined' || !navigation.currentEntry) {
+  if (typeof navigation === "undefined" || !navigation.currentEntry) {
     return false;
   }
   const behind = navigation.entries()[navigation.currentEntry.index - 1];
@@ -57,7 +57,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
   const onIndex = isIndexPage(pathname);
   const [route, setRoute] = useState({
     pathname,
-    index: onIndex ? pathname : '/',
+    index: onIndex ? pathname : "/",
     lastArticle: onIndex ? null : pathname,
   });
   // Follows the URL, but flips ahead of a navigation so the slide starts without waiting for it.
@@ -149,7 +149,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
       }
       // Opening the URL as the drag starts lets the page render under the finger.
       loading.current = href;
-      setPreview({ href, title: row?.querySelector('a')?.textContent ?? '' });
+      setPreview({ href, title: row?.querySelector("a")?.textContent ?? "" });
       router.push(href, { scroll: false });
     },
     onCommit: (closing, row) => {
@@ -201,20 +201,20 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
         onClickCapture={(event) => {
           const row =
             event.target instanceof Element
-              ? event.target.closest<HTMLElement>('[data-swipe-article]')
+              ? event.target.closest<HTMLElement>("[data-swipe-article]")
               : null;
           if (row) {
             setUsedRow(rowIdentity(row));
           }
         }}
-        data-open={open ? '' : undefined}
+        data-open={open ? "" : undefined}
         className="touch-pan-y touch-pinch-zoom transition-[translate,opacity,filter] duration-(--duration-drawer) ease-drawer [--index-shift:calc(var(--spacing-peek)-(100vw+min(var(--container-xl),100vw))/2)] motion-reduce:transition-none data-open:translate-x-(--index-shift) data-open:opacity-(--index-opacity) data-open:not-data-swipe-arming:blur-(--index-blur)"
       >
         <LastReadContext value={lastRead}>{children}</LastReadContext>
       </div>
 
       {/* The slot renders here before and after hydration, so Next never remounts the article. */}
-      <div className={!hydrated && open ? PANEL : 'hidden'}>
+      <div className={!hydrated && open ? PANEL : "hidden"}>
         <div ref={fallbackRef} className={SCROLLER}>
           {article}
         </div>

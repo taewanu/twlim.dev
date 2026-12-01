@@ -1,13 +1,13 @@
-import { type RefObject, useEffect, useState } from 'react';
-import { flushSync } from 'react-dom';
+import { type RefObject, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 
-import { prefersReducedMotion } from '@/lib/motion';
+import { prefersReducedMotion } from "@/lib/motion";
 
 // globals.css owns the slide length, so clicks and released gestures take the same time.
 function drawerDuration() {
-  const value = getComputedStyle(document.documentElement).getPropertyValue('--duration-drawer');
+  const value = getComputedStyle(document.documentElement).getPropertyValue("--duration-drawer");
   // The production build minifies 420ms to .42s.
-  return value.trim().endsWith('ms') ? parseFloat(value) : parseFloat(value) * 1000;
+  return value.trim().endsWith("ms") ? parseFloat(value) : parseFloat(value) * 1000;
 }
 
 type Options = {
@@ -25,7 +25,7 @@ type Options = {
 
 // How far a swiped row leans out ahead of the index; it eases into this, so it never races the panel.
 const ROW_LEAN = 56;
-const FADE = 'opacity 150ms ease-out, filter 150ms ease-out';
+const FADE = "opacity 150ms ease-out, filter 150ms ease-out";
 
 export type DrawerDrag = ReturnType<typeof createDrawerDrag>;
 
@@ -70,7 +70,7 @@ function createDrawerDrag(initial: Options) {
       indexRef.current.style.opacity = `calc(1 - (1 - var(--index-opacity)) * ${openness})`;
       // A swiped row stays sharp, so its surroundings blur instead of the whole index.
       indexRef.current.style.filter = drag?.row
-        ? 'none'
+        ? "none"
         : `blur(calc(var(--index-blur) * ${openness}))`;
     }
   }
@@ -95,38 +95,38 @@ function createDrawerDrag(initial: Options) {
   function fadeSurroundings(fade: boolean, transition: string) {
     for (const el of faded) {
       el.style.transition = transition;
-      el.style.opacity = fade ? 'var(--index-opacity)' : '';
-      el.style.filter = fade ? 'blur(var(--index-blur))' : '';
+      el.style.opacity = fade ? "var(--index-opacity)" : "";
+      el.style.filter = fade ? "blur(var(--index-blur))" : "";
     }
   }
 
   function arm(row: HTMLElement) {
-    current.indexRef.current?.setAttribute('data-swipe-arming', '');
-    row.setAttribute('data-swipe-armed', '');
-    row.style.transition = 'none';
+    current.indexRef.current?.setAttribute("data-swipe-arming", "");
+    row.setAttribute("data-swipe-armed", "");
+    row.style.transition = "none";
     faded = surroundings(row);
     fadeSurroundings(true, FADE);
   }
 
   function releaseRow(row: HTMLElement, ms: number) {
-    row.removeAttribute('data-swipe-armed');
+    row.removeAttribute("data-swipe-armed");
     row.style.transition = `translate ${ms}ms var(--ease-drawer)`;
-    row.style.translate = '';
+    row.style.translate = "";
     releasedRow = row;
   }
 
   // Without the arming mark, the index's own open style dims and blurs it whole, swiped row included.
   function disarm(transition: string) {
-    current.indexRef.current?.removeAttribute('data-swipe-arming');
+    current.indexRef.current?.removeAttribute("data-swipe-arming");
     fadeSurroundings(false, transition);
   }
 
   function clearReleaseTransitions() {
     if (releasedRow) {
-      releasedRow.style.transition = '';
+      releasedRow.style.transition = "";
     }
     for (const el of faded) {
-      el.style.transition = '';
+      el.style.transition = "";
     }
     releasedRow = null;
     faded = [];
@@ -159,10 +159,10 @@ function createDrawerDrag(initial: Options) {
           });
         }
         clearTimeout(settle);
-        disarm('none');
+        disarm("none");
         clearReleaseTransitions();
         for (const el of layers()) {
-          el.style.transition = 'none';
+          el.style.transition = "none";
         }
         drag = { closing: open, row: open ? null : row, travel: 0, speed: 0, time: time - 16 };
         if (drag.row) {
@@ -194,10 +194,10 @@ function createDrawerDrag(initial: Options) {
       const { setOpen, onCommit } = current;
       flushSync(() => setOpen(closing !== commit));
       for (const el of layers()) {
-        el.style.transition = prefersReducedMotion() ? 'none' : release.transition;
-        el.style.translate = '';
-        el.style.opacity = '';
-        el.style.filter = '';
+        el.style.transition = prefersReducedMotion() ? "none" : release.transition;
+        el.style.translate = "";
+        el.style.opacity = "";
+        el.style.filter = "";
       }
       // A row swiped open stays sharp while the panel slides in, then the index blurs whole.
       const opened = row !== null && commit && !closing;
@@ -209,7 +209,7 @@ function createDrawerDrag(initial: Options) {
       }
       settle = setTimeout(() => {
         for (const el of layers()) {
-          el.style.transition = '';
+          el.style.transition = "";
         }
         if (!opened) {
           return clearReleaseTransitions();

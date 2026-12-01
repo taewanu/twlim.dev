@@ -1,12 +1,12 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
+import type { Metadata } from "next";
+import Link from "next/link";
 
-import { IndexItem } from '@/app/components/IndexItem';
-import { loadPlantedNotes } from '@/lib/garden';
+import { IndexItem } from "@/app/components/IndexItem";
+import { loadPlantedNotes } from "@/lib/garden";
 
 export const metadata: Metadata = {
-  title: 'Garden · Taewan Lim',
-  description: 'Unfinished notes on what I am building and learning.',
+  title: "Garden · Taewan Lim",
+  description: "Unfinished notes on what I am building and learning.",
 };
 
 export async function Garden() {

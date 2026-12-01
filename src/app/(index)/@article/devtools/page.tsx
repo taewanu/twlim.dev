@@ -1,12 +1,12 @@
-import type { Metadata } from 'next';
+import type { Metadata } from "next";
 
-import { Article } from '@/app/components/Article';
-import Content from '@/content/projects/devtools.mdx';
+import { Article } from "@/app/components/Article";
+import Content from "@/content/projects/devtools.mdx";
 
 export const metadata: Metadata = {
-  title: 'Lendit Devtools · Taewan Lim',
+  title: "Lendit Devtools · Taewan Lim",
   description:
-    'A VS Code extension I built at Lendit to preview and inspect app screens next to their code.',
+    "A VS Code extension I built at Lendit to preview and inspect app screens next to their code.",
 };
 
 export function Devtools() {

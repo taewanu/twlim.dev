@@ -1,10 +1,10 @@
-import { IndexItem } from '@/app/components/IndexItem';
-import { IndexList } from '@/app/components/IndexList';
-import { IndexSection } from '@/app/components/IndexSection';
-import { LocalTime } from '@/app/components/LocalTime';
-import { PreviewItem } from '@/app/components/PreviewItem';
-import { TextLink } from '@/app/components/TextLink';
-import { loadPlantedNotes } from '@/lib/garden';
+import { IndexItem } from "@/app/components/IndexItem";
+import { IndexList } from "@/app/components/IndexList";
+import { IndexSection } from "@/app/components/IndexSection";
+import { LocalTime } from "@/app/components/LocalTime";
+import { PreviewItem } from "@/app/components/PreviewItem";
+import { TextLink } from "@/app/components/TextLink";
+import { loadPlantedNotes } from "@/lib/garden";
 
 // Stays mounted under an open article: on client navigation, Next keeps the active page of this slot.
 export async function Home() {
@@ -19,7 +19,7 @@ export async function Home() {
 
         <p>
           I&apos;m a software developer. Previously at a fintech company in Seoul, where I built
-          internal dashboards, a customer-facing loan site, and{' '}
+          internal dashboards, a customer-facing loan site, and{" "}
           <TextLink href="/devtools">developer tooling as a VS Code extension</TextLink>.
         </p>
 
@@ -36,9 +36,9 @@ export async function Home() {
         </p>
 
         <p>
-          You can also find me on <TextLink href="https://github.com/taewanu">GitHub</TextLink>,{' '}
-          <TextLink href="https://linkedin.com/in/taewanlim">LinkedIn</TextLink> and{' '}
-          <TextLink href="https://linktr.ee/wanu">Linktree</TextLink>, or reach me via{' '}
+          You can also find me on <TextLink href="https://github.com/taewanu">GitHub</TextLink>,{" "}
+          <TextLink href="https://linkedin.com/in/taewanlim">LinkedIn</TextLink> and{" "}
+          <TextLink href="https://linktr.ee/wanu">Linktree</TextLink>, or reach me via{" "}
           <TextLink href="mailto:twlim.dev@gmail.com">email</TextLink>.
         </p>
       </div>
@@ -50,8 +50,8 @@ export async function Home() {
             title="Lendit Devtools"
             summary="VS Code extension for previewing and inspecting app screens"
             clip={{
-              src: '/devtools/node-type-filter.mp4',
-              poster: '/devtools/node-type-filter.jpg',
+              src: "/devtools/node-type-filter.mp4",
+              poster: "/devtools/node-type-filter.jpg",
               width: 1200,
               height: 754,
             }}
@@ -66,8 +66,8 @@ export async function Home() {
             title="Sounds Abroad"
             summary="3D globe for discovering trending music around the world"
             clip={{
-              src: '/sounds-abroad/flick.mp4',
-              poster: '/sounds-abroad/flick.jpg',
+              src: "/sounds-abroad/flick.mp4",
+              poster: "/sounds-abroad/flick.jpg",
               width: 390,
               height: 844,
             }}

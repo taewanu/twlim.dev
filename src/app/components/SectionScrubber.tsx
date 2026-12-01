@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { type PointerEvent, type RefObject, useEffect, useRef, useState } from 'react';
+import { type PointerEvent, type RefObject, useEffect, useRef, useState } from "react";
 
-import { vibrateTick } from '@/lib/haptics';
-import { cn } from '@/lib/utils';
+import { vibrateTick } from "@/lib/haptics";
+import { cn } from "@/lib/utils";
 
-import { HapticSwitch } from './HapticSwitch';
+import { HapticSwitch } from "./HapticSwitch";
 
 const MINOR_STEP = 9;
 const MAJOR_CLEARANCE = 4;
@@ -24,12 +24,12 @@ type Layout = { ticks: Tick[]; sections: Section[] };
 function measure(scroller: HTMLElement, railHeight: number): Layout {
   const range = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
   const contentTop = scroller.getBoundingClientRect().top - scroller.scrollTop;
-  const sections = [...scroller.querySelectorAll('h2')].map((heading) => ({
+  const sections = [...scroller.querySelectorAll("h2")].map((heading) => ({
     pos: Math.min(
       range,
       Math.max(0, heading.getBoundingClientRect().top - contentTop - HEADING_OFFSET),
     ),
-    label: heading.textContent ?? '',
+    label: heading.textContent ?? "",
   }));
   const majors = sections.map(({ pos }, index) => ({
     key: `section-${index}`,
@@ -46,7 +46,7 @@ function measure(scroller: HTMLElement, railHeight: number): Layout {
   return { sections, ticks: [...majors, ...minors].toSorted((a, b) => a.pos - b.pos) };
 }
 
-function nearest(ticks: Tick[], key: 'pos' | 'y', value: number) {
+function nearest(ticks: Tick[], key: "pos" | "y", value: number) {
   return ticks.reduce((best, tick) =>
     Math.abs(tick[key] - value) < Math.abs(best[key] - value) ? tick : best,
   );
@@ -83,15 +83,15 @@ export function SectionScrubber({
     for (const child of scroller.children) {
       observer.observe(child);
     }
-    scroller.addEventListener('scroll', onScroll, { passive: true });
+    scroller.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       observer.disconnect();
-      scroller.removeEventListener('scroll', onScroll);
+      scroller.removeEventListener("scroll", onScroll);
     };
   }, [scrollerRef]);
 
   const { ticks, sections } = layout;
-  const current = ticks.length > 0 ? nearest(ticks, 'pos', scrollTop) : null;
+  const current = ticks.length > 0 ? nearest(ticks, "pos", scrollTop) : null;
 
   function track(event: PointerEvent) {
     const rail = railRef.current;
@@ -103,7 +103,7 @@ export function SectionScrubber({
       rail.clientHeight,
       Math.max(0, event.clientY - rail.getBoundingClientRect().top),
     );
-    const next = nearest(ticks, 'y', y);
+    const next = nearest(ticks, "y", y);
     setPointerY(y);
     if (next !== snapped) {
       setSnapped(next);
@@ -120,7 +120,7 @@ export function SectionScrubber({
 
   function release(event: PointerEvent) {
     dragging.current = false;
-    if (event.pointerType !== 'mouse') {
+    if (event.pointerType !== "mouse") {
       setPointerY(null);
     }
   }
@@ -149,15 +149,15 @@ export function SectionScrubber({
         dragging.current = true;
         moved.current = false;
         // Touch stays captured by the tapped label, so the iOS switch still receives the tap.
-        if (event.pointerType === 'mouse') {
+        if (event.pointerType === "mouse") {
           event.currentTarget.setPointerCapture(event.pointerId);
         }
-        setTouch(event.pointerType !== 'mouse');
+        setTouch(event.pointerType !== "mouse");
         track(event);
       }}
       onPointerUp={(event) => {
         if (!moved.current && snapped) {
-          scrollerRef.current?.scrollTo({ top: snapped.pos, behavior: 'smooth' });
+          scrollerRef.current?.scrollTo({ top: snapped.pos, behavior: "smooth" });
         }
         release(event);
       }}
@@ -170,16 +170,16 @@ export function SectionScrubber({
           pointerY === null
             ? 0
             : LIFT * Math.exp(-((tick.y - pointerY) ** 2) / (2 * LIFT_SIGMA ** 2));
-        let color = tick.major ? 'bg-muted' : 'bg-underline';
+        let color = tick.major ? "bg-muted" : "bg-underline";
         if (isCurrent || tick.pos < scrollTop) {
-          color = 'bg-text';
+          color = "bg-text";
         }
         return (
           <span
             key={tick.key}
             className={cn(
-              'pointer-events-none absolute right-0 -translate-y-1/2 rounded-full transition-[width,background-color] duration-100 ease-out',
-              isCurrent ? 'h-0.5' : 'h-tick',
+              "pointer-events-none absolute right-0 -translate-y-1/2 rounded-full transition-[width,background-color] duration-100 ease-out",
+              isCurrent ? "h-0.5" : "h-tick",
               color,
             )}
             style={{
@@ -193,16 +193,16 @@ export function SectionScrubber({
       {pointerY !== null && snapped && (
         <span
           className={cn(
-            'pointer-events-none absolute right-full mr-2.5 -translate-y-1/2 rounded-sm bg-bg px-2 py-0.5 text-meta whitespace-nowrap text-text outline outline-underline',
+            "pointer-events-none absolute right-full mr-2.5 -translate-y-1/2 rounded-sm bg-bg px-2 py-0.5 text-meta whitespace-nowrap text-text outline outline-underline",
             // Under a finger, lift the label up and away from the thumb and make it bigger.
-            touch && 'mr-3 -translate-y-[calc(50%+--spacing(8))] px-3 py-1.5 text-tip-touch',
+            touch && "mr-3 -translate-y-[calc(50%+--spacing(8))] px-3 py-1.5 text-tip-touch",
           )}
           style={{ top: snapped.y }}
         >
           <span className="mr-2 text-muted tabular-nums">
             {section + 2}/{sections.length + 1}
           </span>
-          {section < 0 ? 'Intro' : sections[section].label}
+          {section < 0 ? "Intro" : sections[section].label}
         </span>
       )}
 

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from "react";
 
-import { prefersReducedMotion } from '@/lib/motion';
+import { prefersReducedMotion } from "@/lib/motion";
 
 // Loops like a GIF while on screen, but holds still for reduced motion and pauses on tap.
 export function Clip({
@@ -20,7 +20,7 @@ export function Clip({
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const pausedByReader = useRef(false);
-  const size = height > width * 1.5 ? 'w-[240px]' : 'w-full';
+  const size = height > width * 1.5 ? "w-[240px]" : "w-full";
 
   // A closed article panel stays mounted, so its clips would otherwise keep playing out of sight.
   useEffect(() => {

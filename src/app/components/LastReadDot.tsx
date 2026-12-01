@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { createContext, use } from 'react';
+import { createContext, use } from "react";
 
 export type LastRead = { href: string; title: string | null };
 

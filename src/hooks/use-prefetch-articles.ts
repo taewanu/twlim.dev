@@ -1,5 +1,5 @@
-import { useRouter } from 'next/navigation';
-import { type RefObject, useEffect } from 'react';
+import { useRouter } from "next/navigation";
+import { type RefObject, useEffect } from "react";
 
 // Waits out the first screen's own downloads on a slow connection, so this batch doesn't compete with them.
 const START_AFTER_MS = 1500;
@@ -12,7 +12,7 @@ export function usePrefetchArticles(indexRef: RefObject<HTMLElement | null>, ena
       return undefined;
     }
     const timer = setTimeout(() => {
-      const rows = indexRef.current?.querySelectorAll<HTMLElement>('[data-swipe-article]') ?? [];
+      const rows = indexRef.current?.querySelectorAll<HTMLElement>("[data-swipe-article]") ?? [];
       const hrefs = new Set<string>();
       for (const row of rows) {
         if (row.dataset.swipeArticle) {

@@ -1,8 +1,8 @@
-import type { DrawerDrag } from '@/hooks/use-drawer-drag';
+import type { DrawerDrag } from "@/hooks/use-drawer-drag";
 
-import { autoCommitDistance } from './pointer-gesture';
-import { swipeRowAt } from './swipe-row';
-import { stepTrackpad, type TrackpadGesture } from './trackpad-gesture';
+import { autoCommitDistance } from "./pointer-gesture";
+import { swipeRowAt } from "./swipe-row";
+import { stepTrackpad, type TrackpadGesture } from "./trackpad-gesture";
 
 // Wheel events less than this far apart belong to one gesture.
 const GESTURE_GAP_MS = 150;
@@ -14,7 +14,7 @@ export function listenForTrackpadSwipes(drag: DrawerDrag, signal: AbortSignal) {
   let idle: ReturnType<typeof setTimeout> | undefined;
 
   function onWheel(event: WheelEvent) {
-    if (event.target instanceof Element && event.target.closest('pre')) {
+    if (event.target instanceof Element && event.target.closest("pre")) {
       return;
     }
     const commitAt = autoCommitDistance(innerWidth);
@@ -24,7 +24,7 @@ export function listenForTrackpadSwipes(drag: DrawerDrag, signal: AbortSignal) {
     }
     const [next, step] = stepTrackpad(gesture, event, { open: drag.isOpen(), commitAt });
     // With nothing to open, the browser keeps the swipe for its own history navigation.
-    if (step.type !== 'pass' && !next.closing && !drag.canOpen(row)) {
+    if (step.type !== "pass" && !next.closing && !drag.canOpen(row)) {
       gesture = null;
       return;
     }
@@ -38,20 +38,20 @@ export function listenForTrackpadSwipes(drag: DrawerDrag, signal: AbortSignal) {
       gesture = null;
     }, GESTURE_GAP_MS);
 
-    if (step.type === 'pass') {
+    if (step.type === "pass") {
       return;
     }
     // Also keeps the browser's two-finger history swipe from firing.
     event.preventDefault();
-    if (step.type === 'hold') {
+    if (step.type === "hold") {
       return;
     }
     drag.move(step.travel, event.timeStamp, row);
-    if (step.type === 'commit') {
+    if (step.type === "commit") {
       drag.end(true);
     }
   }
 
-  addEventListener('wheel', onWheel, { passive: false, signal });
-  signal.addEventListener('abort', () => clearTimeout(idle));
+  addEventListener("wheel", onWheel, { passive: false, signal });
+  signal.addEventListener("abort", () => clearTimeout(idle));
 }
