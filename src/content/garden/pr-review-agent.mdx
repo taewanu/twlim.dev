@@ -12,17 +12,70 @@ _How matching the agentic orchestration pattern to each PR, and enforcing hard l
 
 I ship changes quickly, often on my own. I wanted a second pair of eyes before I merged. So I built [PR Review Agent](https://github.com/taewanu/pr-review-agent) to review my own repos from my laptop.
 
+<Clip
+  src="/pr-review-agent/tui-demo.mp4"
+  poster="/pr-review-agent/tui-demo.jpg"
+  width={1120}
+  height={1020}
+  caption="The terminal UI running its built-in demo: a scripted replay with example models and usage, not a live review."
+/>
+
 I started with one prompt in Claude Code. In [PR #95](https://github.com/taewanu/pr-review-agent/pull/95), the agent found a bug in its own code. Grouping replies could delete a draft review on someone else's PR. I added a test and fixed it. Now I knew it could catch a real bug.
+
+<figure className="my-6">
+  <a href="https://github.com/taewanu/pr-review-agent/pull/95#pullrequestreview-4449226972">
+    <Image
+      src="/pr-review-agent/pr95-review-as-taewanu.png"
+      alt="Review on PR #95, posted under taewanu, naming a stale pending review delete that can destroy a drafted review on someone else’s PR"
+      width={1080}
+      height={1120}
+      className="h-auto w-full rounded-lg border border-underline"
+    />
+  </a>
+  <figcaption className="mt-2 text-meta text-muted">
+    {"That review on PR #95. It’s posted under my own name."}
+  </figcaption>
+</figure>
 
 ## The struggle before orchestration patterns
 
 At first the agent posted as me. GitHub couldn't tell our comments apart, and a personal account couldn't add a check run. I [switched to a GitHub App](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0036-github-app-identity.md) so the bot could post under its own name.
+
+<figure className="my-6">
+  <a href="https://github.com/taewanu/pr-review-agent/pull/342#pullrequestreview-5901846338">
+    <Image
+      src="/pr-review-agent/pr342-review-as-app.png"
+      alt="Review comment on PR #342 posted by youshallnotmerge, labelled Bot"
+      width={1080}
+      height={558}
+      className="h-auto w-full rounded-lg border border-underline"
+    />
+  </a>
+  <figcaption className="mt-2 text-meta text-muted">
+    {"A later review, on PR #342, from the App: youshallnotmerge."}
+  </figcaption>
+</figure>
+
+<figure className="my-6">
+  <a href="https://github.com/taewanu/pr-review-agent/runs/132343089280">
+    <Image
+      src="/pr-review-agent/pr342-review-check.png"
+      alt="Check run named YouShallNotMerge / review, failed, with the title Findings open on this commit"
+      width={1420}
+      height={470}
+      className="h-auto w-full rounded-lg border border-underline"
+    />
+  </a>
+  <figcaption className="mt-2 text-meta text-muted">{"The same PR’s review check."}</figcaption>
+</figure>
 
 I kept changing the prompt, but the writing stopped getting better. I moved rules about wording and layout into code. A separate editor decided what was worth saying. That still left the question of how many reviewers I needed.
 
 I tried different sets of reviewers, each looking for a different kind of bug. One reviewer found a bug, so I brought that role back. A single catch didn't tell me if it was worth running on every PR. More reviewers could mean more minor comments and a higher bill without more bugs found.
 
 I also tried [single-agent mode](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0034-review-mode-and-lens-set-dials.md). That didn't mean one reviewer for the whole PR. It meant running each reviewer directly instead of making another agent start it. On two test cases, that used 27–39% fewer tokens without missing more bugs.
+
+[![Tokens per review on two test cases: running reviewers directly used 39% and 27% fewer tokens than starting them through another agent](/pr-review-agent/cost-comparison.svg)](/pr-review-agent/cost-comparison.svg)
 
 ## Choosing the patterns and setting limits
 
@@ -44,11 +97,15 @@ The Context Map shows reviewers where to start. Tree-sitter points to related co
 
 Selective Verification can drop a minor finding the changes disprove. If a Finder has no drafts left, its Verifier doesn't run.
 
+[![The Context Map points reviewers to code, Bounded Exploration caps their reads, and Selective Verification filters drafts](/pr-review-agent/bounded-exploration.svg)](/pr-review-agent/bounded-exploration.svg)
+
 ## Proving it with numbers
 
 I replay old PRs with `--at-sha`. It uses the exact commits from that review. I can also give it a saved copy of the PR and linked issues. Nothing gets posted.
 
 The [offline test](https://github.com/taewanu/pr-review-agent/tree/main/eval#controlled-rollout-comparison-offline) uses saved inputs and scripted replies. It passed all six rollout gates. It caught every known bug (100% recall). Of the findings, 84.38% were valid and distinct (precision).
+
+[![Offline test results: 6 of 6 rollout gates passed, 100% recall, 84.38% precision](/pr-review-agent/eval-scorecard.svg)](/pr-review-agent/eval-scorecard.svg)
 
 I timed live runs with `agy` separately. [PR #152](https://github.com/taewanu/pr-review-agent/pull/152) took 49 seconds. [PR #210](https://github.com/taewanu/pr-review-agent/pull/210) took 24 seconds. Earlier runs took about seven minutes.
 
