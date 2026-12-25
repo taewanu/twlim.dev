@@ -8,42 +8,48 @@ topics: [Building with AI]
 
 _How matching the agentic orchestration pattern to each PR, and enforcing hard limits in the harness, made a self-hosted AI reviewer faster, cheaper, and worth trusting._
 
-I ship changes quickly, often on my own. I wanted a second pair of eyes I could count on before I merged. So I built [PR Review Agent](https://github.com/taewanu/pr-review-agent) to review my pull requests from my laptop.
+## Why I built it
 
-## From a single-prompt reviewer to a GitHub App
+I ship changes quickly, often on my own. I wanted a second pair of eyes before I merged. So I built [PR Review Agent](https://github.com/taewanu/pr-review-agent) to review my own repos from my laptop.
 
-I started with one prompt in Claude Code. In [PR #95](https://github.com/taewanu/pr-review-agent/pull/95), the agent found a bug in its own code. Grouping replies could delete a draft review on someone else's PR. I added a test and fixed it.
+I started with one prompt in Claude Code. In [PR #95](https://github.com/taewanu/pr-review-agent/pull/95), the agent found a bug in its own code. Grouping replies could delete a draft review on someone else's PR. I added a test and fixed it. Now I knew it could catch a real bug.
 
-A stalled `git fetch` once froze the whole reviewer. I gave network calls a time limit.
+## The struggle before orchestration patterns
 
-At first the agent posted as me. Its comments looked like mine, and it couldn't add a check to the PR. In v0.5.0 I gave it its own GitHub App.
+At first the agent posted as me. GitHub couldn't tell our comments apart, and a personal account couldn't add a check run. I [switched to a GitHub App](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0036-github-app-identity.md) so the bot could post under its own name.
 
-I kept changing the prompt, but the writing stopped getting better. I moved rules about wording and layout into code. I left what to say to a separate editor.
+I kept changing the prompt, but the writing stopped getting better. I moved rules about wording and layout into code. A separate editor decided what was worth saying. That still left the question of how many reviewers I needed.
 
-## Choosing the right pattern per PR
+I tried different sets of reviewers, each looking for a different kind of bug. One reviewer found a bug, so I brought that role back. A single catch didn't tell me if it was worth running on every PR. More reviewers could mean more minor comments and a higher bill without more bugs found.
 
-The harness picks only the patterns each PR needs from [Google's Agent Orchestration Patterns codelab](https://codelabs.developers.google.com/agent-orchestration-patterns-antigravity?hl=en#0), not all five. Specialists work in parallel, and independent verifiers check what they find. An optional Council adds a second code reviewer only when the changes are risky.
+I also tried [single-agent mode](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0034-review-mode-and-lens-set-dials.md). That didn't mean one reviewer for the whole PR. It meant running each reviewer directly instead of making another agent start it. On two test cases, that used 27–39% fewer tokens without missing more bugs.
 
-The harness checks which files changed and runs local rules first. If the rules find no risk, a model can check just the changes before I spend more on a security review.
+## Choosing the patterns and setting limits
 
-One reviewer looks for bugs. Another checks what the author promised, if there's a promise to check. I keep that promise out of the bug review so it doesn't steer what the reviewer sees.
+[Google's Agent Orchestration Patterns codelab](https://codelabs.developers.google.com/agent-orchestration-patterns-antigravity?hl=en#0) gave me a menu, not a checklist. I didn't want all five patterns on every PR. I skipped Best-of-N. Running several full reviews just to pick one would repeat the work I wanted to cut.
+
+The harness starts with fixed rules. It checks file paths and runs Semgrep to look for signs of risk. If those checks find nothing and the diff qualifies, a model looks for risk in just the changes.
+
+Code looks for bugs on every PR. Intent checks what the author promised, if there's a promise to check. Security runs when the router calls for it. The chosen Finders run in parallel. [Only the Intent lane sees the author's claims](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0038-review-roles-from-contamination-isolation.md), so those claims don't steer the other reviewers.
+
+Each lane has an independent Verifier to check the evidence. The optional Council adds a second Code Finder only on risky changes. One Verifier checks both Code Finders' drafts.
 
 [![Review workflow from routing through parallel Finders and independent Verifiers to GitHub](/assets/garden/review-workflow.svg)](/assets/garden/review-workflow.svg)
 
-That cuts noise. But more reviewers can read the same files and spend more tokens. Even when they work in parallel, I still have to wait for their findings to be checked.
+Even in parallel, reviewers can waste time reading the same files. I put the limits in code, not in another prompt.
 
-## Cutting token cost and latency in code, not prompts
+Bounded Exploration gives reviewers a local MCP server instead of a shell. It offers up to five read-only tools, for things like finding and reading files. On supported Codex and `agy` runs, the whole review shares a hard cap of 8 calls and 16 KiB of returned text.
 
-I put a limit on what the reviewers can read. Bounded Exploration gives them a local MCP server instead of a shell. It lets them read and search code. On supported Codex and `agy` runs, the whole review shares 8 tool calls and 16 KiB of returned text.
+The Context Map shows reviewers where to start. Tree-sitter points to related code and tests. Serena can show where Python and TypeScript functions are called.
 
-With that limit, it helps to know where to look. The Context Map points to tests and to code that calls or is called by the changed code. The reviewers don't have to search from scratch.
+Selective Verification can drop a minor finding the changes disprove. If a Finder has no drafts left, its Verifier doesn't run.
 
-On routine PRs, Selective Verification can drop a minor finding the changes disprove. If nothing is left to check, I skip the extra model call.
-
-## Proving it before flipping the default
+## Proving it with numbers
 
 I replay old PRs with `--at-sha`. It uses the exact commits from that review. I can also give it a saved copy of the PR and linked issues. Nothing gets posted.
 
-The [offline test](https://github.com/taewanu/pr-review-agent/tree/main/eval#controlled-rollout-comparison-offline) uses saved inputs and scripted replies. It passed all six rollout checks. It caught every known bug in the test, and 84.38% of the findings were both valid and distinct.
+The [offline test](https://github.com/taewanu/pr-review-agent/tree/main/eval#controlled-rollout-comparison-offline) uses saved inputs and scripted replies. It passed all six rollout gates. It caught every known bug (100% recall). Of the findings, 84.38% were valid and distinct (precision).
 
-Then I timed live runs with `agy`. [PR #152](https://github.com/taewanu/pr-review-agent/pull/152) took 49 seconds. [PR #210](https://github.com/taewanu/pr-review-agent/pull/210) took 24 seconds. Compared with about seven minutes before, that's roughly 9× to 18× faster.
+I timed live runs with `agy` separately. [PR #152](https://github.com/taewanu/pr-review-agent/pull/152) took 49 seconds. [PR #210](https://github.com/taewanu/pr-review-agent/pull/210) took 24 seconds. Earlier runs took about seven minutes.
+
+The model can find a bug. The harness decides what to ask, how much work to do, and what needs a second look. The harness is the product.
