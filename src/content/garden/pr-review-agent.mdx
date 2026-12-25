@@ -75,7 +75,20 @@ I tried different sets of reviewers, each looking for a different kind of bug. O
 
 I also tried [single-agent mode](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0034-review-mode-and-lens-set-dials.md). That didn't mean one reviewer for the whole PR. It meant running each reviewer directly instead of making another agent start it. On two test cases, that used 27–39% fewer tokens without missing more bugs.
 
-[![Tokens per review on two test cases: running reviewers directly used 39% and 27% fewer tokens than starting them through another agent](/pr-review-agent/cost-comparison.svg)](/pr-review-agent/cost-comparison.svg)
+<figure className="my-6">
+  <a href="https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0034-review-mode-and-lens-set-dials.md">
+    <Image
+      src="/pr-review-agent/adr0034-measurement.png"
+      alt="ADR 0034 table: subagent with 5 lenses caught 3/3 and 2/3 at 1.7M to 2.3M tokens per review; single-agent caught 3/3 and 3/3 at 1.0M to 1.7M"
+      width={1484}
+      height={963}
+      className="h-auto w-full rounded-lg border border-underline"
+    />
+  </a>
+  <figcaption className="mt-2 text-meta text-muted">
+    {"The measurement as recorded in ADR 0034."}
+  </figcaption>
+</figure>
 
 ## Choosing the patterns and setting limits
 
@@ -93,11 +106,43 @@ Even in parallel, reviewers can waste time reading the same files. I put the lim
 
 Bounded Exploration gives reviewers a local MCP server instead of a shell. It offers up to five read-only tools, for things like finding and reading files. On supported Codex and `agy` runs, the whole review shares a hard cap of 8 calls and 16 KiB of returned text.
 
+<figure className="my-6">
+  <a href="/pr-review-agent/terminal-call-limit.png">
+    <Image
+      src="/pr-review-agent/terminal-call-limit.png"
+      alt="Terminal output: eight read-only tool calls are answered, then the run ends as incomplete with reason call_limit"
+      width={1720}
+      height={628}
+      className="h-auto w-full rounded-lg border border-underline"
+    />
+  </a>
+  <figcaption className="mt-2 text-meta text-muted">
+    {
+      "Nine tool requests sent to the repo’s offline replay, with no model involved. Eight are answered, then it stops at the call limit."
+    }
+  </figcaption>
+</figure>
+
 The Context Map shows reviewers where to start. Tree-sitter points to related code and tests. Serena can show where Python and TypeScript functions are called.
 
 Selective Verification can drop a minor finding the changes disprove. If a Finder has no drafts left, its Verifier doesn't run.
 
-[![The Context Map points reviewers to code, Bounded Exploration caps their reads, and Selective Verification filters drafts](/pr-review-agent/bounded-exploration.svg)](/pr-review-agent/bounded-exploration.svg)
+<figure className="my-6">
+  <a href="/pr-review-agent/terminal-selective-verification.png">
+    <Image
+      src="/pr-review-agent/terminal-selective-verification.png"
+      alt="Terminal output of the offline verification comparison: 4 of 5 Verifier calls made, 1 skipped, no true finding rejected"
+      width={1720}
+      height={838}
+      className="h-auto w-full rounded-lg border border-underline"
+    />
+  </a>
+  <figcaption className="mt-2 text-meta text-muted">
+    {
+      "The offline verification comparison on five saved cases. In the first one the only draft is contradicted, so its Verifier call is skipped."
+    }
+  </figcaption>
+</figure>
 
 ## Proving it with numbers
 
@@ -105,7 +150,20 @@ I replay old PRs with `--at-sha`. It uses the exact commits from that review. I 
 
 The [offline test](https://github.com/taewanu/pr-review-agent/tree/main/eval#controlled-rollout-comparison-offline) uses saved inputs and scripted replies. It passed all six rollout gates. It caught every known bug (100% recall). Of the findings, 84.38% were valid and distinct (precision).
 
-[![Offline test results: 6 of 6 rollout gates passed, 100% recall, 84.38% precision](/pr-review-agent/eval-scorecard.svg)](/pr-review-agent/eval-scorecard.svg)
+<figure className="my-6">
+  <a href="/pr-review-agent/terminal-offline-eval.png">
+    <Image
+      src="/pr-review-agent/terminal-offline-eval.png"
+      alt="Terminal output of controlled_eval.py: recall 100%, precision 84.38%, all six rollout gates PASS"
+      width={1720}
+      height={1678}
+      className="h-auto w-full rounded-lg border border-underline"
+    />
+  </a>
+  <figcaption className="mt-2 text-meta text-muted">
+    {"The offline test itself: all six rollout gates pass."}
+  </figcaption>
+</figure>
 
 I timed live runs with `agy` separately. [PR #152](https://github.com/taewanu/pr-review-agent/pull/152) took 49 seconds. [PR #210](https://github.com/taewanu/pr-review-agent/pull/210) took 24 seconds. Earlier runs took about seven minutes.
 
