@@ -1,10 +1,12 @@
 ---
-title: PR Review Agent build log
+title: The harness is the product
 stage: seed
 planted: 2026-06-12
 tended: 2026-12-25
 topics: [Building with AI]
 ---
+
+_How matching the agentic orchestration pattern to each PR, and enforcing hard limits in the harness, made a self-hosted AI reviewer faster, cheaper, and worth trusting._
 
 I ship changes quickly, often on my own. I wanted a second pair of eyes I could count on before I merged. So I built [PR Review Agent](https://github.com/taewanu/pr-review-agent) to review my pull requests from my laptop.
 
@@ -20,9 +22,11 @@ I kept changing the prompt, but the writing stopped getting better. I moved rule
 
 ## Choosing the right pattern per PR
 
-Not every PR needs the same review. I check which files changed and run local rules first. If the rules find no risk, a model can check just the changes before I spend more on a security review.
+The harness picks only the patterns each PR needs from [Google's Agent Orchestration Patterns codelab](https://codelabs.developers.google.com/agent-orchestration-patterns-antigravity?hl=en#0), not all five. Specialists work in parallel, and independent verifiers check what they find. An optional Council adds a second code reviewer only when the changes are risky.
 
-One reviewer looks for bugs. Another checks what the author promised, if there's a promise to check. I keep that promise out of the bug review so it doesn't steer what the reviewer sees. A separate pass checks the evidence before anything gets posted.
+The harness checks which files changed and runs local rules first. If the rules find no risk, a model can check just the changes before I spend more on a security review.
+
+One reviewer looks for bugs. Another checks what the author promised, if there's a promise to check. I keep that promise out of the bug review so it doesn't steer what the reviewer sees.
 
 [![Review workflow from routing through parallel Finders and independent Verifiers to GitHub](/assets/garden/review-workflow.svg)](/assets/garden/review-workflow.svg)
 
