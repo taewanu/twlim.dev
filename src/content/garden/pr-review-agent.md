@@ -6,7 +6,7 @@ tended: 2026-12-25
 topics: [Building with AI]
 ---
 
-[PR Review Agent](https://github.com/taewanu/pr-review-agent) runs on my laptop and reviews pull requests on GitHub. It reviews its own changes, too.
+I ship changes quickly, often on my own. I wanted a second pair of eyes I could count on before I merged. So I built [PR Review Agent](https://github.com/taewanu/pr-review-agent) to review my pull requests from my laptop.
 
 ## From a single-prompt reviewer to a GitHub App
 
