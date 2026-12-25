@@ -28,13 +28,7 @@ The selected Finders run in parallel. Code always looks for bugs. Intent runs wh
 
 On a risky diff, an optional Council adds a second Code Finder. They don't vote. One independent Code Verifier checks drafts from both. Intent and Security have their own independent Verifiers. Each Verifier checks the evidence and removes duplicates within its group.
 
-<Image
-  src="/assets/garden/review-workflow.svg"
-  alt="Review workflow from routing through parallel Finders and independent Verifiers to GitHub"
-  width={1134}
-  height={488}
-  className="my-5 h-auto rounded-lg border border-underline"
-/>
+![Review workflow from routing through parallel Finders and independent Verifiers to GitHub](/assets/garden/review-workflow.svg)
 
 ## Cutting token cost and latency in code, not prompts
 
