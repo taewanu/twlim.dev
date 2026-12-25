@@ -1,0 +1,172 @@
+---
+title: The harness is the product
+stage: seed
+planted: 2026-06-12
+tended: 2026-12-25
+topics: [Building with AI]
+---
+
+_The harness, the code around the model, made my self-hosted AI reviewer faster, cheaper, and worth trusting: it picks how much review each PR needs and enforces hard limits._
+
+## Why I built it
+
+I built [PR Review Agent](https://github.com/taewanu/pr-review-agent) to get a second pair of eyes before I merge. I ship changes quickly, often alone, so it reviews my own repos from my laptop.
+
+<Clip
+  src="/pr-review-agent/tui-demo.mp4"
+  poster="/pr-review-agent/tui-demo.jpg"
+  width={1456}
+  height={886}
+  caption="The terminal UI’s built-in demo: a scripted replay with example models and usage, not a live review."
+/>
+
+One prompt in Claude Code was enough to catch a real bug. In [PR #95](https://github.com/taewanu/pr-review-agent/pull/95), the agent reviewed its own code and found that grouping replies could delete a draft review on someone else's PR. I added a test and fixed it.
+
+<figure className="my-6">
+  <a href="https://github.com/taewanu/pr-review-agent/pull/95#pullrequestreview-4449226972">
+    <Image
+      src="/pr-review-agent/pr95-review-as-taewanu.png"
+      alt="Review on PR #95, posted under taewanu, naming a stale pending review delete that can destroy a drafted review on someone else’s PR"
+      width={1080}
+      height={1120}
+      className="h-auto w-full rounded-lg border border-underline"
+    />
+  </a>
+  <figcaption className="mt-2 text-meta text-muted">
+    {"Before: the review on PR #95, posted under my own name."}
+  </figcaption>
+</figure>
+
+## What broke first
+
+The agent needed its own identity. While it posted as me, GitHub couldn't tell our comments apart, and a personal account couldn't add a check run, the pass or fail mark on a commit. I [switched to a GitHub App](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0036-github-app-identity.md), so the bot now posts under its own name.
+
+<figure className="my-6">
+  <a href="https://github.com/taewanu/pr-review-agent/pull/342#pullrequestreview-5901846338">
+    <Image
+      src="/pr-review-agent/pr342-review-as-app.png"
+      alt="Review comment on PR #342 posted by youshallnotmerge, labelled Bot"
+      width={1080}
+      height={558}
+      className="h-auto w-full rounded-lg border border-underline"
+    />
+  </a>
+  <figcaption className="mt-2 text-meta text-muted">
+    {"After: a later review, on PR #342, posted by the App, youshallnotmerge."}
+  </figcaption>
+</figure>
+
+<figure className="my-6">
+  <a href="https://github.com/taewanu/pr-review-agent/runs/132343089280">
+    <Image
+      src="/pr-review-agent/pr342-review-check.png"
+      alt="Check run named YouShallNotMerge / review, failed, with the title Findings open on this commit"
+      width={1420}
+      height={470}
+      className="h-auto w-full rounded-lg border border-underline"
+    />
+  </a>
+  <figcaption className="mt-2 text-meta text-muted">
+    {"The App’s review check on the same PR, failed while findings are open."}
+  </figcaption>
+</figure>
+
+Better review comments came from code, not from more prompt edits. Once edits stopped helping, I moved the wording and layout rules into code and added a second agent as editor, the Verifier, to decide which findings are worth posting.
+
+I couldn't show that more reviewers were worth their cost. I tried several sets, each hunting a different kind of bug. A data-flow reviewer, which follows state across components and the order of async steps, once caught a bug the general reviewer missed, so I brought the role back. One catch couldn't prove it belonged on every PR, while each extra reviewer raised the bill and could add minor comments. Its checks now sit in one code reviewer's checklist.
+
+Running each reviewer directly cut token use by 27–39% on two test PRs with known bugs, without missing more bugs. Before, each reviewer started as one agent whose only job was to start a second one and pass back its answer, loading Claude Code twice. I called the direct setup [single-agent mode](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0034-review-mode-and-lens-set-dials.md): one agent per reviewer, not one reviewer per PR.
+
+<figure className="my-6">
+  <a href="https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0034-review-mode-and-lens-set-dials.md">
+    <Image
+      src="/pr-review-agent/adr0034-measurement.png"
+      alt="ADR 0034 table: subagent with 5 lenses caught 3/3 and 2/3 at 1.7M to 2.3M tokens per review; single-agent caught 3/3 and 3/3 at 1.0M to 1.7M"
+      width={1484}
+      height={963}
+      className="h-auto w-full rounded-lg border border-underline"
+    />
+  </a>
+  <figcaption className="mt-2 text-meta text-muted">
+    {"Single-agent mode caught at least as many bugs with fewer tokens, as recorded in ADR 0034."}
+  </figcaption>
+</figure>
+
+## Choosing the patterns and setting limits
+
+I use only the orchestration patterns a PR needs. [Google's Agent Orchestration Patterns codelab](https://codelabs.developers.google.com/agent-orchestration-patterns-antigravity?hl=en#0) offers five ways to arrange several agents; I treated them as a menu, not a checklist. I use independent verification, parallel reviewers, specialist reviewers, and sometimes a council (two reviewers on the same job). I skip the fifth, Best-of-N: running several full reviews to pick one would repeat the work I wanted to cut.
+
+Fixed rules decide how much review a PR needs. The harness checks file paths and runs Semgrep, a rule-based code scanner, for signs of risk. If they find none in a code change, a model reads only the diff and looks again. A diff over 64 KiB is too large for that step and goes straight to the security reviewer.
+
+Up to three kinds of reviewer, called Finders, search in parallel. The Code Finder looks for bugs on every PR. The Intent Finder checks the change against what its author said it would do, when there is a claim to check. The Security Finder runs when the risk checks flag the change. [Only the Intent Finder sees the author's claims](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0038-review-roles-from-contamination-isolation.md), because a reviewer told what code should do tends to read it that way.
+
+A separate Verifier checks each kind of Finder's draft findings against the evidence before anything is posted, so no Finder grades its own work. The optional council adds a second Code Finder, which can use a different model, for risky changes only; one Verifier checks both sets of drafts.
+
+[![Review workflow from routing through parallel Finders and independent Verifiers to GitHub](/assets/garden/review-workflow.svg)](/assets/garden/review-workflow.svg)
+
+I set reading limits in code because a prompt can only ask. Without them, parallel reviewers can waste time reading the same files.
+
+Bounded Exploration caps what reviewers read. They get no shell, only a local MCP (Model Context Protocol) server with up to five read-only tools to find, search, and read files. On supported runs with Codex or Antigravity CLI (`agy`), the whole review shares a hard cap of 8 calls and 16 KiB of returned text.
+
+<figure className="my-6">
+  <a href="/pr-review-agent/terminal-call-limit.png">
+    <Image
+      src="/pr-review-agent/terminal-call-limit.png"
+      alt="Terminal output: eight read-only tool calls are answered, then the run ends as incomplete with reason call_limit"
+      width={1720}
+      height={628}
+      className="h-auto w-full rounded-lg border border-underline"
+    />
+  </a>
+  <figcaption className="mt-2 text-meta text-muted">
+    {
+      "The ninth request hits the call limit after eight are answered. This is the repo’s offline replay, with no model involved."
+    }
+  </figcaption>
+</figure>
+
+The optional Context Map shows reviewers where to start reading. Tree-sitter, a code parser, points to related code and tests; Serena, a code navigation tool, can add where Python and TypeScript functions are called.
+
+Selective Verification skips work that can't change the result. A Finder with no drafts left gets no Verifier. On supported low-risk PRs, a code check also drops a minor finding that rests on a newly added JavaScript or TypeScript Boolean constant when that constant's value disproves it.
+
+<figure className="my-6">
+  <a href="/pr-review-agent/terminal-selective-verification.png">
+    <Image
+      src="/pr-review-agent/terminal-selective-verification.png"
+      alt="Terminal output of the offline verification comparison: 4 of 5 Verifier calls made, 1 skipped, no true finding rejected"
+      width={1720}
+      height={838}
+      className="h-auto w-full rounded-lg border border-underline"
+    />
+  </a>
+  <figcaption className="mt-2 text-meta text-muted">
+    {
+      "One of five Verifier calls is skipped: the first saved case’s only draft is contradicted. This offline comparison calls no model."
+    }
+  </figcaption>
+</figure>
+
+## Testing the changes
+
+I can test a change on old PRs without posting anything. The `--at-sha` flag reviews the exact commits from a past review, and a saved copy of the PR and its linked issues can replace the live ones.
+
+A cheaper workflow, which skips more unneeded agent calls, passed all six checks required before rollout in an [offline test](https://github.com/taewanu/pr-review-agent/tree/main/eval#controlled-rollout-comparison-offline). The test feeds saved inputs and scripted model replies through the real routing and verification code, so it measures the harness, not the model. Like the standard workflow, it caught every known bug (100% recall), and 84.38% of its findings were valid and distinct (precision).
+
+<figure className="my-6">
+  <a href="/pr-review-agent/terminal-offline-eval.png">
+    <Image
+      src="/pr-review-agent/terminal-offline-eval.png"
+      alt="Terminal output of controlled_eval.py: recall 100%, precision 84.38%, all six rollout gates PASS"
+      width={1720}
+      height={1678}
+      className="h-auto w-full rounded-lg border border-underline"
+    />
+  </a>
+  <figcaption className="mt-2 text-meta text-muted">
+    {"All six rollout checks pass in the offline test."}
+  </figcaption>
+</figure>
+
+Live `agy` reviews of two tiny PRs each finished in under a minute. [PR #152](https://github.com/taewanu/pr-review-agent/pull/152), a planted bug, took 49 seconds; [PR #210](https://github.com/taewanu/pr-review-agent/pull/210), a version bump, took 24. Earlier runs took about seven minutes, but two tiny PRs don't show a like-for-like speedup.
+
+The harness is the product. A model can find a bug, but the harness decides what to ask, how much work to do, and what needs a second look.
