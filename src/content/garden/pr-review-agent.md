@@ -6,44 +6,40 @@ tended: 2026-12-25
 topics: [Building with AI]
 ---
 
-[PR Review Agent](https://github.com/taewanu/pr-review-agent) reviews pull requests and posts its findings on GitHub. It runs on my laptop. It also reviews its own PRs.
+[PR Review Agent](https://github.com/taewanu/pr-review-agent) runs on my laptop and reviews pull requests on GitHub. It reviews its own changes, too.
 
 ## From a single-prompt reviewer to a GitHub App
 
-I started with one prompt, headless Claude Code, and some Bash and Python. In [PR #95](https://github.com/taewanu/pr-review-agent/pull/95), the agent found a bug in its own reply batching. It could delete a draft review on someone else's PR. I fixed it and added a test. The agent confirmed the fix.
+I started with one prompt in Claude Code. In [PR #95](https://github.com/taewanu/pr-review-agent/pull/95), the agent found a bug in its own code. Grouping replies could delete a draft review on someone else's PR. I added a test and fixed it.
 
-The agent wrote a footer that offered to delete each review. GitHub can't delete a submitted review. I found that by trying it myself. A `launchd` timer also stopped firing without an error. I replaced it with a loop. Then the loop froze on a `git fetch`, so I added network timeouts.
+A stalled `git fetch` once froze the whole reviewer. I gave network calls a time limit.
 
-Prompt tuning stopped improving the review's voice. I narrowed the validator to rules about words and structure. The editor handled what the review said.
+At first the agent posted as me. Its comments looked like mine, and it couldn't add a check to the PR. In v0.5.0 I gave it its own GitHub App.
 
-At first the agent posted from my account. I couldn't tell its comments from mine by who posted them. It couldn't create check runs either. In v0.5.0 it moved to a self-hosted GitHub App. Now it has its own identity and a `review` check. Testing the switch on a real PR caught two bugs that three rounds of review had missed.
-
-I also tried a [single-agent mode](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0034-review-mode-and-lens-set-dials.md) that removed a dispatch layer. It used 27–39% fewer tokens at the same recall in that comparison.
+I kept changing the prompt, but the writing stopped getting better. I moved rules about wording and layout into code. I left what to say to a separate editor.
 
 ## Choosing the right pattern per PR
 
-Changed paths and Semgrep rules route the PR first. Neither calls a model. If those rules find no risk and the diff qualifies, Risk Check looks at the diff alone.
+Not every PR needs the same review. I check which files changed and run local rules first. If the rules find no risk, a model can check just the changes before I spend more on a security review.
 
-The selected Finders run in parallel. Code always looks for bugs. Intent runs when the PR or a linked issue gives it a concrete claim to check. Security looks for vulnerabilities when the router calls for it. Only the Intent Finder and its Verifier see the author's claims.
-
-On a risky diff, an optional Council adds a second Code Finder. They don't vote. One independent Code Verifier checks drafts from both. Intent and Security have their own independent Verifiers. Each Verifier checks the evidence and removes duplicates within its group.
+One reviewer looks for bugs. Another checks what the author promised, if there's a promise to check. I keep that promise out of the bug review so it doesn't steer what the reviewer sees. A separate pass checks the evidence before anything gets posted.
 
 [![Review workflow from routing through parallel Finders and independent Verifiers to GitHub](/assets/garden/review-workflow.svg)](/assets/garden/review-workflow.svg)
 
+That cuts noise. But more reviewers can read the same files and spend more tokens. Even when they work in parallel, I still have to wait for their findings to be checked.
+
 ## Cutting token cost and latency in code, not prompts
 
-Bounded Exploration gives Finders and Verifiers a local MCP server instead of a shell. The server exposes up to five read-only tools at a time. Compatible live reviews on Codex and Antigravity CLI (`agy`) share a cap of 8 calls and 16 KiB of returned text. That's a cap on tool output, not on tokens.
+I put a limit on what the reviewers can read. Bounded Exploration gives them a local MCP server instead of a shell. It lets them read and search code. On supported Codex and `agy` runs, the whole review shares 8 tool calls and 16 KiB of returned text.
 
-The optional Context Map uses Tree-sitter to point to callers, tests, and callees. Serena can add Python and TypeScript call sites. The Context Map gives agents a place to start instead of making them search from scratch.
+With that limit, it helps to know where to look. The Context Map points to tests and to code that calls or is called by the changed code. The reviewers don't have to search from scratch.
 
-Selective Verification can drop a Code nit when a newly added JavaScript or TypeScript Boolean constant directly contradicts it. It doesn't do this on risky PRs or when Security runs. If no drafts survive for a Finder, its Verifier doesn't run.
+On routine PRs, Selective Verification can drop a minor finding the changes disprove. If nothing is left to check, I skip the extra model call.
 
 ## Proving it before flipping the default
 
-I can replay an old PR with `--at-sha`. It pins the base and head and can use a frozen copy of the PR and linked issue text. It doesn't post to GitHub.
+I replay old PRs with `--at-sha`. It uses the exact commits from that review. I can also give it a saved copy of the PR and linked issues. Nothing gets posted.
 
-The [offline replay](https://github.com/taewanu/pr-review-agent/tree/main/eval#controlled-rollout-comparison-offline) uses frozen inputs and scripted agent outputs. It passed all six rollout gates at 100% recall and 84.38% precision. That checks the workflow on those fixtures, not how well a live model reviews new PRs.
+The [offline test](https://github.com/taewanu/pr-review-agent/tree/main/eval#controlled-rollout-comparison-offline) uses saved inputs and scripted replies. It passed all six rollout checks. It caught every known bug in the test, and 84.38% of the findings were both valid and distinct.
 
-In separate live `agy` benchmarks, [PR #152](https://github.com/taewanu/pr-review-agent/pull/152) took 49 seconds and [PR #210](https://github.com/taewanu/pr-review-agent/pull/210) took 24 seconds. Earlier runs took about seven minutes.
-
-The [TUI](https://github.com/taewanu/pr-review-agent/blob/main/docs/tui.md) runs the same daemon. I can use it to pick models, review one PR, or watch each step as reviews run. The demo replays three reviews without calling GitHub or any model.
+Then I timed live runs with `agy`. [PR #152](https://github.com/taewanu/pr-review-agent/pull/152) took 49 seconds. [PR #210](https://github.com/taewanu/pr-review-agent/pull/210) took 24 seconds. Compared with about seven minutes before, that's roughly 9× to 18× faster.
