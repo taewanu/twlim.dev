@@ -59,7 +59,6 @@ export function Clip({
         onClick={toggle}
         aria-label={playing ? "Pause video" : "Play video"}
         aria-describedby={captionId}
-        data-swipe-ignore
         className={`block cursor-pointer ${size}`}
       >
         <video
