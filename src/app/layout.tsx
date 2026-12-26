@@ -17,7 +17,7 @@ const lora = Lora({
 export const metadata: Metadata = {
   metadataBase: new URL("https://twlim.dev"),
   title: "Taewan Lim",
-  description: "Software Developer",
+  description: "Taewan Lim, a software developer based in Vancouver, Canada.",
 };
 
 export const viewport: Viewport = {

@@ -1,8 +1,4 @@
-/**
- * iOS has no vibration API, but Safari taps the Taptic Engine when a person toggles a switch input.
- * A script's click() doesn't count, so this transparent label over the parent turns the person's
- * own tap into that toggle.
- */
+// A reader's tap toggles the switch and triggers Safari's haptics, which scripted clicks cannot do.
 export function HapticSwitch() {
   return (
     // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- hidden from assistive tech; it only turns a tap into a toggle.

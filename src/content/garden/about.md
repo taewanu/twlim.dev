@@ -6,34 +6,26 @@ tended: 2026-11-01
 topics: []
 ---
 
-Welcome to the garden of curiosity. I believe genuine curiosity and love are the two pillars for a world full of what matters.
-
-Nothing starts as a fully grown tree. It starts as a small seed. People are the same, and so are ideas.
-
-If we were already perfect, where would the fun be? Isn't this journey on earth about having fun along the way?
-
-Oh baby, baby, it's a wild world. But who knows? As Jim Carrey once said, "It can be rough out there, but ... there's soft serve ice cream with sprinkles."
-
-Let's learn and grow together.
+This garden is a collection of notes I publish before they're finished. Sharing them early lets me follow my curiosity and revise what I've written as I learn.
 
 ## Stages
 
-Every note shows its stage.
+Each note shows how far along it is:
 
-- **Seed:** rough and early
-- **Sapling:** cleaned up
-- **Mallorn:** reasonably complete, still tended
+- **Seed:** an early draft.
+- **Sapling:** a revised draft.
+- **Mallorn:** mostly complete, but still open to revision.
 
-The names come from Samwise Gamgee, who planted a silver nut at Hobbiton that grew into a mallorn.
+The last stage takes its name from the tree Samwise Gamgee grows from a silver nut in _The Lord of the Rings_.
 
 ## Dates
 
-Planted is when I started a note. Tended is the last meaningful edit.
+**Planted** is the date I started the note. **Tended** is the date I last made a substantive edit.
 
 ## Changes and corrections
 
-Notes can change without notice, and [git history](https://github.com/taewanu/twlim.dev/commits/main/) keeps the record. Corrections are welcome by [email](mailto:twlim.dev@gmail.com).
+Notes can change without notice. You can [see past versions on GitHub](https://github.com/taewanu/twlim.dev/commits/main/) or [email me a correction](mailto:twlim.dev@gmail.com).
 
 ## Credit
 
-The idea comes from Maggie Appleton's [A Brief History & Ethos of the Digital Garden](https://maggieappleton.com/garden-history) and Shawn Wang's [Digital Garden Terms of Service](https://swyx.io/digital-garden-tos).
+Two essays inspired this site: Maggie Appleton's [A Brief History & Ethos of the Digital Garden](https://maggieappleton.com/garden-history) and Shawn Wang's [Digital Garden Terms of Service](https://swyx.io/digital-garden-tos).

@@ -1,19 +1,19 @@
-At Lendit, a fintech startup in Seoul, I built internal developer tools. The main one was a VS Code extension for our framework, which renders app screens from component graphs.
+I built a VS Code extension at Lendit, a fintech startup in Seoul, so developers could inspect app screens without running the app. Our framework builds screens from a graph: a set of components and the connections between them.
 
 ## The preview panel
 
-The preview panel renders a component next to its code, in a resizable mobile viewport. Developers could check a component with editable mock data instead of running the app.
+The preview panel shows how a component looks next to its code. Developers can resize the preview to check different phone widths and edit sample data to see how the component responds.
 
 ## The graph panel
 
-The graph panel shows each component as a directed acyclic graph. Hovering a node highlights what it renders in the preview.
+The graph panel shows how the parts of a component connect. The connections go in one direction without looping back. Hover over a node to highlight what it renders in the preview.
 
 <Clip
   src="/devtools/node-type-filter.mp4"
   poster="/devtools/node-type-filter.jpg"
   width={1200}
   height={754}
-  caption="Filtering the graph by node type."
+  caption="The node type filter narrows which nodes appear in the graph."
 />
 
 <Clip
@@ -21,14 +21,12 @@ The graph panel shows each component as a directed acyclic graph. Hovering a nod
   poster="/devtools/graph-tooltips.jpg"
   width={1100}
   height={932}
-  caption="Hovering a node or an edge shows its type and IDs."
+  caption="Hover over a node or connection to see its type and IDs."
 />
 
 ## The roadmap
 
-I led the extension's roadmap as its product owner. I turned feedback from the team's developers into features.
-
-One was a tree view that shows each component's rendered elements as nested directories.
+As product owner, I used feedback from the team's developers to decide what to build next. One result was a tree view that shows which rendered elements sit inside others.
 
 <Clip
   src="/devtools/graph-tree-highlight.mp4"
@@ -40,9 +38,7 @@ One was a tree view that shows each component's rendered elements as nested dire
 
 ## Messages between panels
 
-Each panel runs in isolation. I designed a type-safe message interface with Zod schemas, so panels could post messages to each other through the extension process.
-
-I drew the extension's architecture for its technical guide.
+Panels communicate through the extension process because each runs in isolation. I used Zod to define and validate the shape of each message. The diagram below shows how the panels fit together in the extension.
 
 <Image
   src="/devtools/architecture.png"
@@ -54,6 +50,4 @@ I drew the extension's architecture for its technical guide.
 
 ## Documentation
 
-I started the extension's technical documentation. I also built AI prompt files that review docs against writing rules for structure, readability, and Korean usage.
-
-The prompts are enabled across the team's monorepo, to keep docs in one voice.
+I started the extension's technical guide and wrote review prompts to keep documentation consistent across the team's shared repository. The prompts check structure, readability, and Korean usage.

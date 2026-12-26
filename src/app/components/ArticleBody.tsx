@@ -10,7 +10,7 @@ export function ArticleBody({
   children,
 }: {
   title: string;
-  titleId?: string | null;
+  titleId?: string;
   meta?: ReactNode;
   lang?: string;
   children?: ReactNode;
@@ -20,10 +20,10 @@ export function ArticleBody({
       lang={lang}
       className="mx-auto max-w-article px-6 pt-20 pb-50 text-article tracking-tight font-reading max-sm:pr-14"
     >
-      <h1 id={titleId ?? undefined} className="font-serif text-heading tracking-tight">
+      <h1 id={titleId} className="font-serif text-heading tracking-tight">
         {title}
       </h1>
-      <p className="mt-1.5 mb-11 text-meta text-muted">{meta}</p>
+      {meta && <p className="mt-1.5 mb-11 text-meta text-muted">{meta}</p>}
       {children}
     </article>
   );

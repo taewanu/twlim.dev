@@ -6,25 +6,25 @@ tended: 2026-11-02
 topics: [Building with AI]
 ---
 
-I build small Claude Code skills for my own work. Most are still in progress. These two are the ones I'd show.
+Two Claude Code skills help me choose designs and spot usability problems. Skills are reusable instructions Claude Code can follow for a particular task. Most of mine are still in progress.
 
 ## visual-ui-compare
 
-It turns a visual decision into a page in the browser. Options sit side by side, and I pick by eye. For motion, it gives me sliders instead. Then it patches my pick into the code.
+[visual-ui-compare](https://github.com/taewanu/skills/blob/main/plugins/tw/skills/visual-ui-compare/SKILL.md) puts design options side by side in a browser instead of describing them in text. To compare animations, I adjust sliders. The skill then applies my choice to the code.
 
-I built it because text is a bad way to judge a visual. I used it to choose the country selector in Sounds Abroad. [Read the skill.](https://github.com/taewanu/skills/tree/main/skills/productivity/visual-ui-compare)
+I used this skill to choose the country selector in Sounds Abroad.
 
 ## step-back-as-user
 
-It drops the current solution and walks one moment as the user. It reports where they stall. It stops before redesigning.
+[step-back-as-user](https://github.com/taewanu/skills/blob/main/plugins/tw/skills/step-back-as-user/SKILL.md) walks through one task from a user's perspective and reports where they get stuck. It diagnoses the problem without proposing a redesign.
 
-I ran it on this garden before the first commit. It found that phones had no way back at the end of a note. [Read the skill.](https://github.com/taewanu/skills/tree/main/skills/engineering/step-back-as-user)
+Before my first commit to this site, the skill found that readers on phones had no way back to the list after reaching the end of a note.
 
 ## Install
 
-Both come with my plugin.
+Install my Claude Code plugin to get both skills:
 
 ```
 /plugin marketplace add taewanu/skills
-/plugin install taewanu-skills@taewanu
+/plugin install tw@taewanu
 ```

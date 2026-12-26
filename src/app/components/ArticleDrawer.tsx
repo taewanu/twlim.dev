@@ -26,6 +26,7 @@ const SCROLLER =
   "h-full touch-pan-y touch-pinch-zoom overflow-y-auto overscroll-contain outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 const CHROME_BUTTON =
   "flex size-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-code-bg hover:text-text focus-visible:outline-1 focus-visible:outline-muted";
+const PREVIEW_TITLE_ID = "article-preview-title";
 
 export function ArticleDrawer({ article, children }: { article: ReactNode; children: ReactNode }) {
   const pathname = usePathname();
@@ -36,6 +37,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
   const articleHref = isIndexPage(pathname) ? null : pathname;
   const lastRead = shown ? null : state.lastArticle;
   const waiting = state.preview && state.preview.href !== pathname ? state.preview : null;
+  const hasPreview = waiting !== null;
 
   const indexRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDialogElement>(null);
@@ -64,7 +66,9 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
           }
           dialog.showModal();
           void getComputedStyle(dialog).translate;
-          scrollerRef.current?.focus({ preventScroll: true });
+          if (!hasPreview) {
+            scrollerRef.current?.focus({ preventScroll: true });
+          }
         }
         dialog.removeAttribute("data-offscreen");
       } else if (phase === "closing") {
@@ -90,7 +94,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
         }
       }
     },
-    [phase, hydrated, drawer],
+    [phase, hydrated, drawer, hasPreview],
   );
 
   const drag = useDrawerDrag({ panelRef, indexRef, drawer });
@@ -110,7 +114,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
       <dialog
         ref={syncDialog}
         open={hydrated ? undefined : shown}
-        aria-labelledby={ARTICLE_TITLE_ID}
+        aria-labelledby={waiting ? PREVIEW_TITLE_ID : ARTICLE_TITLE_ID}
         closedby="any"
         onCancel={(event) => {
           event.preventDefault();
@@ -127,6 +131,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
             }
           }}
           tabIndex={-1}
+          inert={hasPreview}
           className={SCROLLER}
         >
           {article}
@@ -134,7 +139,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
 
         {waiting && (
           <div className="absolute inset-0 overflow-hidden bg-bg">
-            <ArticleBody title={waiting.title} titleId={null} />
+            <ArticleBody title={waiting.title} titleId={PREVIEW_TITLE_ID} />
           </div>
         )}
 
@@ -142,7 +147,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
           <Toggle
             pressed={sound.enabled}
             onPressedChange={sound.setEnabled}
-            aria-label="Scrubber sound"
+            aria-label="Section navigation sound"
             className={CHROME_BUTTON}
           >
             {sound.enabled ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
@@ -150,7 +155,7 @@ export function ArticleDrawer({ article, children }: { article: ReactNode; child
           <button
             type="button"
             onClick={() => drawer.requestClose()}
-            aria-label="Close"
+            aria-label="Close article"
             className={CHROME_BUTTON}
           >
             <X className="size-4" />

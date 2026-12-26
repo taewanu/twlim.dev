@@ -26,6 +26,16 @@ const ICONS = {
   thunder: <CloudLightning {...iconProps} />,
 };
 
+const CONDITIONS: Record<keyof typeof ICONS, string> = {
+  clear: "Clear",
+  partly: "Partly cloudy",
+  cloudy: "Cloudy",
+  fog: "Fog",
+  rain: "Rain",
+  snow: "Snow",
+  thunder: "Thunderstorms",
+};
+
 function categorize(code: number): keyof typeof ICONS {
   if (code === 0) {
     return "clear";
@@ -61,5 +71,11 @@ export function Weather() {
     return null;
   }
 
-  return ICONS[categorize(data.current.weather_code)];
+  const condition = categorize(data.current.weather_code);
+  return (
+    <>
+      <span className="sr-only">. Weather: {CONDITIONS[condition]}.</span>
+      {ICONS[condition]}
+    </>
+  );
 }
