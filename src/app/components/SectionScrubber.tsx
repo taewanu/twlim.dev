@@ -10,6 +10,8 @@ import {
 } from "react";
 
 import { vibrateTick } from "@/lib/haptics";
+import { prefersReducedMotion } from "@/lib/motion";
+import { scrollPercent, scrollPositionForKey } from "@/lib/scroll-percent";
 import { cn } from "@/lib/utils";
 
 import { HapticSwitch } from "./HapticSwitch";
@@ -25,10 +27,13 @@ const CURRENT_WIDTH = 22;
 
 type Tick = { key: string; pos: number; y: number; major: boolean };
 type Section = { pos: number; label: string };
-type Layout = { ticks: Tick[]; sections: Section[] };
+type Layout = { ticks: Tick[]; sections: Section[]; range: number };
 
 function measure(scroller: HTMLElement, railHeight: number): Layout {
-  const range = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
+  const range = scroller.scrollHeight - scroller.clientHeight;
+  if (range <= 0 || railHeight <= 0) {
+    return { ticks: [], sections: [], range: 0 };
+  }
   const contentTop = scroller.getBoundingClientRect().top - scroller.scrollTop;
   const sections = [...scroller.querySelectorAll("h2")].map((heading) => ({
     pos: Math.min(
@@ -49,7 +54,7 @@ function measure(scroller: HTMLElement, railHeight: number): Layout {
       minors.push({ key: `minor-${y}`, pos: (y / railHeight) * range, y, major: false });
     }
   }
-  return { sections, ticks: [...majors, ...minors].toSorted((a, b) => a.pos - b.pos) };
+  return { sections, ticks: [...majors, ...minors].toSorted((a, b) => a.pos - b.pos), range };
 }
 
 function nearest(ticks: Tick[], key: "pos" | "y", value: number) {
@@ -67,7 +72,7 @@ export function SectionScrubber({
 }) {
   const dragging = useRef(false);
   const moved = useRef(false);
-  const [layout, setLayout] = useState<Layout>({ ticks: [], sections: [] });
+  const [layout, setLayout] = useState<Layout>({ ticks: [], sections: [], range: 0 });
   const [pointerY, setPointerY] = useState<number | null>(null);
   const [snapped, setSnapped] = useState<Tick | null>(null);
   const [touch, setTouch] = useState(false);
@@ -93,6 +98,7 @@ export function SectionScrubber({
         return undefined;
       }
       const observer = new ResizeObserver(() => setLayout(measure(scroller, rail.clientHeight)));
+      observer.observe(rail);
       observer.observe(scroller);
       for (const child of scroller.children) {
         observer.observe(child);
@@ -102,14 +108,16 @@ export function SectionScrubber({
     [scrollerRef],
   );
 
-  const { ticks, sections } = layout;
+  const { ticks, sections, range } = layout;
   const current = ticks.length > 0 ? nearest(ticks, "pos", scrollTop) : null;
+  const sliderMax = Math.min(100, range);
+  const progress = scrollPercent(scrollTop, range);
 
   function track(event: PointerEvent<HTMLDivElement>) {
     const rail = event.currentTarget;
     const scroller = scrollerRef.current;
-    if (!scroller || ticks.length === 0) {
-      return;
+    if (!event.isPrimary || !scroller || ticks.length === 0) {
+      return undefined;
     }
     const y = Math.min(
       rail.clientHeight,
@@ -127,9 +135,13 @@ export function SectionScrubber({
     if (dragging.current && moved.current) {
       scroller.scrollTop = next.pos;
     }
+    return next;
   }
 
   function release(event: PointerEvent) {
+    if (!event.isPrimary) {
+      return;
+    }
     dragging.current = false;
     if (event.pointerType !== "mouse") {
       setPointerY(null);
@@ -141,12 +153,11 @@ export function SectionScrubber({
   return (
     <div
       ref={measureOnResize}
-      aria-hidden="true"
       data-swipe-ignore
-      className="absolute top-1/2 right-3 h-90 w-10 -translate-y-1/2 cursor-ns-resize touch-none select-none"
+      className="absolute top-1/2 right-3 h-90 w-10 -translate-y-1/2 cursor-ns-resize touch-none select-none has-[:focus-visible]:rounded-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-muted"
       onPointerEnter={track}
       onPointerMove={(event) => {
-        if (dragging.current) {
+        if (event.isPrimary && dragging.current) {
           moved.current = true;
         }
         track(event);
@@ -157,6 +168,9 @@ export function SectionScrubber({
         }
       }}
       onPointerDown={(event) => {
+        if (!event.isPrimary || event.button !== 0 || ticks.length === 0) {
+          return;
+        }
         dragging.current = true;
         moved.current = false;
         if (event.pointerType === "mouse") {
@@ -166,13 +180,49 @@ export function SectionScrubber({
         track(event);
       }}
       onPointerUp={(event) => {
-        if (!moved.current && snapped) {
-          scrollerRef.current?.scrollTo({ top: snapped.pos, behavior: "smooth" });
+        if (!dragging.current || !event.isPrimary || event.button !== 0) {
+          return;
+        }
+        const next = track(event);
+        if (!moved.current && next) {
+          scrollerRef.current?.scrollTo({
+            top: next.pos,
+            behavior: prefersReducedMotion() ? "instant" : "smooth",
+          });
         }
         release(event);
       }}
       onPointerCancel={release}
     >
+      {range > 0 && (
+        <input
+          type="range"
+          min={0}
+          max={sliderMax}
+          value={Math.round((progress / 100) * sliderMax)}
+          aria-label="Article scroll position"
+          aria-orientation="vertical"
+          aria-valuetext={`${progress}%`}
+          onKeyDown={(event) => {
+            const scroller = scrollerRef.current;
+            if (!scroller) {
+              return;
+            }
+            const position = scrollPositionForKey(event.key, scroller.scrollTop, range);
+            if (position !== undefined) {
+              event.preventDefault();
+              scroller.scrollTop = position;
+            }
+          }}
+          onChange={(event) => {
+            const scroller = scrollerRef.current;
+            if (scroller) {
+              scroller.scrollTop = (event.currentTarget.valueAsNumber / sliderMax) * range;
+            }
+          }}
+          className="pointer-events-none sr-only"
+        />
+      )}
       {ticks.map((tick) => {
         const isCurrent = tick === current;
         const base = tick.major ? MAJOR_WIDTH : MINOR_WIDTH;
@@ -202,6 +252,7 @@ export function SectionScrubber({
 
       {pointerY !== null && snapped && (
         <span
+          aria-hidden="true"
           className={cn(
             "pointer-events-none absolute right-full mr-2.5 -translate-y-1/2 rounded-sm bg-bg px-2 py-0.5 text-meta whitespace-nowrap text-text outline outline-underline",
             touch && "mr-3 -translate-y-[calc(50%+--spacing(8))] px-3 py-1.5 text-tip-touch",
@@ -215,7 +266,7 @@ export function SectionScrubber({
         </span>
       )}
 
-      <HapticSwitch />
+      {range > 0 && <HapticSwitch />}
     </div>
   );
 }

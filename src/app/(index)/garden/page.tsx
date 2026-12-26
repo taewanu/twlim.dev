@@ -6,7 +6,7 @@ import { loadPlantedNotes } from "@/lib/garden";
 
 export const metadata: Metadata = {
   title: "Garden · Taewan Lim",
-  description: "Unfinished notes on what I am building and learning.",
+  description: "Notes on what I'm building and learning, published before they're finished.",
 };
 
 export async function Garden() {
@@ -16,11 +16,14 @@ export async function Garden() {
   return (
     <main className="mx-auto max-w-article px-6 pt-20 pb-50 text-article tracking-tight font-reading">
       <Link href="/" className="-my-3 mb-4 inline-block py-3 pr-3 text-meta text-muted">
-        ← Index
+        ← Home
       </Link>
       <h1 className="font-serif text-heading tracking-tight">Garden</h1>
       <p className="mt-1.5 mb-11 text-meta text-muted">
-        Notes that are unfinished on purpose. <Link href="/garden/about">How to read them.</Link>
+        Notes I publish before they&apos;re finished.{" "}
+        <Link href="/garden/about" className="underline underline-offset-2">
+          How to read this garden
+        </Link>
       </p>
 
       {topics.map((topic) => (

@@ -98,7 +98,7 @@ export function listenForPointerSwipes(drag: DrawerDrag, signal: AbortSignal) {
   addEventListener("pointermove", onMove, { signal });
   addEventListener("pointerup", (event) => finish(event, true), { signal });
   addEventListener("pointercancel", (event) => finish(event, false), { signal });
-  // Dragging a row's link would start the browser's link drag and cancel the swipe.
+  // Suppress native link dragging so the drawer swipe can finish.
   addEventListener("dragstart", (event) => press && event.preventDefault(), { signal });
   signal.addEventListener("abort", unmarkSwiping);
 }

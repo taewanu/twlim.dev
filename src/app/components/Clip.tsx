@@ -1,6 +1,6 @@
 "use client";
 
-import { type MouseEvent, useCallback, useRef } from "react";
+import { useCallback, useId, useRef, useState } from "react";
 
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -18,9 +18,13 @@ export function Clip({
   height?: number;
 }) {
   const pausedByReader = useRef(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const captionId = useId();
   const size = height > width * 1.5 ? "w-[240px]" : "w-full";
 
   const playWhileVisible = useCallback((video: HTMLVideoElement | null) => {
+    videoRef.current = video;
     if (!video || prefersReducedMotion()) {
       return undefined;
     }
@@ -35,8 +39,8 @@ export function Clip({
     return () => observer.disconnect();
   }, []);
 
-  function toggle(event: MouseEvent<HTMLButtonElement>) {
-    const video = event.currentTarget.querySelector("video");
+  function toggle() {
+    const video = videoRef.current;
     if (!video) {
       return;
     }
@@ -53,7 +57,8 @@ export function Clip({
       <button
         type="button"
         onClick={toggle}
-        aria-label="Play or pause the clip"
+        aria-label={playing ? "Pause video" : "Play video"}
+        aria-describedby={captionId}
         className={`block cursor-pointer ${size}`}
       >
         <video
@@ -66,10 +71,14 @@ export function Clip({
           loop
           playsInline
           preload="metadata"
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
           className="w-full rounded-lg border border-underline"
         />
       </button>
-      <figcaption className="mt-2 text-meta text-muted">{caption}</figcaption>
+      <figcaption id={captionId} className="mt-2 text-meta text-muted">
+        {caption}
+      </figcaption>
     </figure>
   );
 }

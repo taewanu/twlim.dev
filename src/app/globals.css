@@ -55,7 +55,7 @@
   --color-ring: var(--ring);
 }
 
-/* Not inline, so the drawer's calc() expressions can read these at runtime. */
+/* The drawer reads these tokens at runtime. */
 @theme {
   --container-drawer: 840px;
   --spacing-peek: 176px;
@@ -74,7 +74,7 @@ body {
 a {
   text-decoration-line: underline;
   text-underline-offset: 3px;
-  text-decoration-color: var(--color-underline);
+  text-decoration-color: var(--color-muted);
   transition: text-decoration-color 0.15s;
 }
 
@@ -109,7 +109,7 @@ code {
   }
 }
 
-/* Backwards, not forwards: the end state is the natural one, so the animation lets go of opacity afterwards. */
+/* Release opacity when the entrance animation ends. */
 .fade-in {
   animation: fadeIn 0.6s ease backwards;
 }

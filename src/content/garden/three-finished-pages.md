@@ -6,8 +6,8 @@ tended: 2026-11-01
 topics: [Writing]
 ---
 
-I'm publishing what I've tried as it is, and I'll grow it here over time.
+I'm publishing notes before they feel finished so I can revise them in public instead of leaving them in drafts.
 
-I had three finished pages that I never published, because I thought they had to be more perfect first. Then time passed and I forgot them.
+Three finished pages sat uncommitted for 141 days. I kept thinking they needed more work until I forgot about them.
 
-The other day I listened to Maggie Appleton's [interview on The Pragmatic Engineer](https://newsletter.pragmaticengineer.com/p/design-engineering-with-maggie-appleton) and heard about [the digital garden](/garden/about). So I'm growing my own here.
+Maggie Appleton's [interview on The Pragmatic Engineer](https://newsletter.pragmaticengineer.com/p/design-engineering-with-maggie-appleton) gave me an alternative: a [digital garden](/garden/about), where notes can change after I publish them.

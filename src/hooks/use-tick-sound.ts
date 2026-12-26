@@ -86,7 +86,7 @@ export function useTickSound() {
     if (!enabled && !force) {
       return;
     }
-    // Browsers only let audio start from a user gesture, so the context waits for the first one.
+    // Wait for a user gesture because browsers block audio before one.
     audio.current ??= new AudioContext();
     if (audio.current.state === "suspended") {
       void audio.current.resume();
