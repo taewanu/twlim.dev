@@ -11,7 +11,7 @@ import {
 
 import { vibrateTick } from "@/lib/haptics";
 import { prefersReducedMotion } from "@/lib/motion";
-import { scrollPercent } from "@/lib/scroll-percent";
+import { scrollPercent, scrollPositionForKey } from "@/lib/scroll-percent";
 import { cn } from "@/lib/utils";
 
 import { HapticSwitch } from "./HapticSwitch";
@@ -203,6 +203,17 @@ export function SectionScrubber({
           aria-label="Article scroll position"
           aria-orientation="vertical"
           aria-valuetext={`${progress}%`}
+          onKeyDown={(event) => {
+            const scroller = scrollerRef.current;
+            if (!scroller) {
+              return;
+            }
+            const position = scrollPositionForKey(event.key, scroller.scrollTop, range);
+            if (position !== undefined) {
+              event.preventDefault();
+              scroller.scrollTop = position;
+            }
+          }}
           onChange={(event) => {
             const scroller = scrollerRef.current;
             if (scroller) {
