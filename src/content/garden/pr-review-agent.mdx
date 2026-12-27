@@ -10,7 +10,15 @@ _The code around the model made my reviewer faster and cheaper. It decides how m
 
 ## Why I built it
 
-I built [PR Review Agent](https://github.com/taewanu/pr-review-agent) to check my changes before I merge them. I often ship quickly and work alone, so I run the reviewer on my laptop against my own repositories.
+I built [PR Review Agent](https://github.com/taewanu/pr-review-agent) to run my own model-agnostic pull request reviewer locally.
+
+Around April 2025, I started using coding agents and tried adopting Spec-Driven Development (SDD), which was widely treated as the right way to work with them. Around the same time, the concept of skills came out, and popular skills for SDD were already available. I wanted to find an optimized way to work, so I built my workflow around Superpower skills and Matt Pocock's skills.
+
+Even so, I still considered traditional ways of building important. While building a web app, I used GitHub issues as the single source of truth for specs and roadmaps, and pull requests as a linear history of context. That way, like traditional teamwork, anyone could jump in, read the history as context in detail, and start from there.
+
+Around that time, a friend told me his company was doing most of its team PR reviews with automatically triggered agents, where each engineer had an agent tuned with their own persona. If I remember correctly, it was already known that a fresh agent does a less biased review than the agent that wrote the code, and keeping those reviews on pull requests preserves a single source of context.
+
+I had also used CodeRabbit a bit and liked the user experience. If I could make it model-agnostic, others could easily use it as their own pull request review agent too. In the end, I wanted something like a free CodeRabbit running on my own machine with the model subscriptions I already pay for.
 
 <Clip
   src="/pr-review-agent/tui-demo.mp4"
