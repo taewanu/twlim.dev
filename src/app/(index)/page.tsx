@@ -14,21 +14,31 @@ export async function Home() {
       <h1 className="fade-in font-serif text-3xl font-bold tracking-tight">Taewan Lim</h1>
 
       <div className="fade-in stagger-1 mt-12 space-y-5 text-base leading-relaxed tracking-tight font-reading">
+        <p>I was born in Seoul, Korea. Currently, based in Vancouver, Canada.</p>
+
         <p>
-          I&apos;m a software developer based in Vancouver, Canada. I was born in Seoul, South
-          Korea, where I worked at a fintech company building internal dashboards, a site for loan
-          customers, and <TextLink href="/devtools">a VS Code extension for developers</TextLink>.
+          I&apos;m a software developer. Previously at a fintech company in Seoul, where I built
+          internal dashboards, a customer-facing loan site, and{" "}
+          <TextLink href="/devtools">a VS Code extension for developers</TextLink>.
         </p>
 
         <p>
-          Product management taught me to ask why a feature should exist before building it. I
-          worked at a food delivery startup in Seoul before moving into engineering.
+          Before switching to an engineering career, I had a product management background at a food
+          delivery startup in Seoul. It helped me think not just about building features, but why
+          they exist, which is a mindset I still carry.
         </p>
 
         <p>
-          Outside tech, I&apos;ve picked blueberries in Tasmania, made bath bombs at a Lush factory
-          in Sydney, led beer tours in Seoul, and promoted a Korean theatre group at the Edinburgh
-          Festival Fringe in Scotland.
+          I&apos;ve also done a handful of different things. I picked blueberries in Tasmania, made
+          bath bombs at a LUSH factory in Sydney, led beer tours in Seoul, and promoted a Korean
+          theatre team at the Edinburgh Fringe Festival in Scotland.
+        </p>
+
+        <p>
+          You can also find me on <TextLink href="https://github.com/taewanu">GitHub</TextLink>,{" "}
+          <TextLink href="https://linkedin.com/in/taewanlim">LinkedIn</TextLink> and{" "}
+          <TextLink href="https://linktr.ee/wanu">Linktree</TextLink>, or reach me via{" "}
+          <TextLink href="mailto:twlim.dev@gmail.com">email</TextLink>.
         </p>
       </div>
 
