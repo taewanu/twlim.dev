@@ -26,23 +26,6 @@ Even so, I still considered traditional ways of building important. While buildi
 
 Around that time, a friend told me his company was doing most of its team PR reviews with automatically triggered agents, where each engineer had an agent tuned with their own persona. If I remember correctly, it was already known that a fresh agent does a less biased review than the agent that wrote the code. I wanted to make mine as well, a less biased agent reviewer, a free CodeRabbit running on my own machine with the model subscriptions I already pay for.
 
-The first version caught a bug with a single Claude Code prompt. While reviewing its own code in [PR #95](https://github.com/taewanu/pr-review-agent/pull/95), the agent found that grouping replies could delete a draft review on someone else's pull request. I added a test and fixed the bug.
-
-<figure className="my-6">
-  <a href="https://github.com/taewanu/pr-review-agent/pull/95#pullrequestreview-4449226972">
-    <Image
-      src="/pr-review-agent/pr95-review-as-taewanu.png"
-      alt="Review on PR #95 warning that grouping replies could delete a draft review on someone else's pull request"
-      width={1080}
-      height={1120}
-      className="h-auto w-full rounded-lg border border-underline"
-    />
-  </a>
-  <figcaption className="mt-2 text-meta text-muted">
-    {"The agent posted the review on PR #95 under my GitHub username."}
-  </figcaption>
-</figure>
-
 ## What broke first
 
 The reviewer needed its own GitHub identity to distinguish its comments from mine and report whether a commit passed review. My personal account couldn't create that pass or fail check. I [switched to a GitHub App](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0036-github-app-identity.md), so the reviewer now posts under its own name.
