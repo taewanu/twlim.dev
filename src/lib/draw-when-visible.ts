@@ -9,7 +9,7 @@ export function drawWhenVisible(element: Element | null) {
         observer.disconnect();
       }
     },
-    { rootMargin: "0px 0px -15% 0px" },
+    { rootMargin: "0px 0px -48px 0px" },
   );
   observer.observe(element);
   return () => observer.disconnect();

@@ -18,19 +18,17 @@ function setup() {
   const attributes: string[] = [];
   const observer = { observe: vi.fn(), disconnect: vi.fn() };
   let notify: Notify = ignore;
-  vi.stubGlobal(
-    "IntersectionObserver",
-    vi.fn(function (callback: Notify) {
-      notify = callback;
-      return observer;
-    }),
-  );
+  const IntersectionObserver = vi.fn(function (callback: Notify) {
+    notify = callback;
+    return observer;
+  });
+  vi.stubGlobal("IntersectionObserver", IntersectionObserver);
   const element: unknown = { setAttribute: (name: string) => attributes.push(name) };
   if (!isElement(element)) {
     throw new Error("not an element");
   }
   const cleanup = drawWhenVisible(element);
-  return { element, attributes, observer, cleanup, notify };
+  return { element, attributes, observer, cleanup, notify, IntersectionObserver };
 }
 
 test("a sentence is drawn once, when it first scrolls into view", () => {
@@ -44,6 +42,13 @@ test("a sentence is drawn once, when it first scrolls into view", () => {
   notify([{ isIntersecting: true }]);
   expect(attributes).toEqual(["data-drawn"]);
   expect(observer.disconnect).toHaveBeenCalledOnce();
+});
+
+test("the trigger margin is a fixed height, so tall screens can still reach the last sentence", () => {
+  const { IntersectionObserver } = setup();
+  expect(IntersectionObserver).toHaveBeenCalledWith(expect.any(Function), {
+    rootMargin: "0px 0px -48px 0px",
+  });
 });
 
 test("unmounting stops watching", () => {
