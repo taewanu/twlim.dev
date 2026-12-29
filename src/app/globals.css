@@ -9,6 +9,8 @@
   --color-underline: #e5e1de;
   --color-subtle: #6f6a64;
   --color-code-bg: #f4f2ef;
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.65;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -23,14 +25,12 @@
 }
 
 @theme inline {
-  --text-meta: 0.8125rem;
-  --text-article: 0.875rem;
-  --text-article--line-height: 1.7;
-  --text-heading: 0.875rem;
-  --text-heading--line-height: 1.4rem;
+  --text-meta: 0.9375rem;
+  --text-heading: 1.25rem;
+  --text-heading--line-height: 1.4;
   --text-tip-touch: 0.9375rem;
   --font-weight-reading: 460;
-  --spacing-flow: 1.1rem;
+  --spacing-flow: 1.25rem;
   --container-article: 560px;
   --spacing-tick: 1.5px;
   --font-serif: var(--font-lora);
@@ -69,6 +69,8 @@ body {
   background-color: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-sans), sans-serif;
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
 }
 
 a {
