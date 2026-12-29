@@ -11,6 +11,10 @@
   --color-code-bg: #f4f2ef;
   --text-base: 1rem;
   --text-base--line-height: 1.625;
+  --color-neon-magenta: #e6007e;
+  --color-neon-cyan: #0095c2;
+  --color-neon-lime: #5c9e00;
+  --color-neon-orange: #e85d00;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -21,6 +25,10 @@
     --color-underline: #3a3632;
     --color-subtle: #b2aca5;
     --color-code-bg: #262320;
+    --color-neon-magenta: #ff3db5;
+    --color-neon-cyan: #22e5ff;
+    --color-neon-lime: #b6ff2e;
+    --color-neon-orange: #ff8a1f;
   }
 }
 
@@ -100,6 +108,48 @@ code {
   background-color: var(--color-code-bg);
   padding: 1px 5px;
   border-radius: 3px;
+}
+
+.squiggle > svg > path {
+  fill: none;
+  stroke: var(--color-neon-magenta);
+  stroke-width: 1.75px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.01;
+}
+
+.squiggle[data-ink="1"] > svg > path {
+  stroke: var(--color-neon-cyan);
+}
+
+.squiggle[data-ink="2"] > svg > path {
+  stroke: var(--color-neon-lime);
+}
+
+.squiggle[data-ink="3"] > svg > path {
+  stroke: var(--color-neon-orange);
+}
+
+.squiggle[data-drawn] > svg > path {
+  animation: squiggleDraw linear forwards;
+}
+
+@keyframes squiggleDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .squiggle > svg > path {
+    stroke-dashoffset: 0;
+  }
+
+  .squiggle[data-drawn] > svg > path {
+    animation: none;
+  }
 }
 
 @keyframes fadeIn {
