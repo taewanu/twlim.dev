@@ -6,19 +6,7 @@ tended: 2026-12-25
 topics: [Building with AI]
 ---
 
-_<ThesisUnderline>The code around the model made my reviewer faster and cheaper.</ThesisUnderline> It decides how much review a pull request needs, limits what reviewers read, and checks findings before posting._
-
-## Why I built it
-
 I built [PR Review Agent](https://github.com/taewanu/pr-review-agent) to run an agent pull request reviewer on my MacBook using my own AI subscriptions. <ThesisUnderline>I didn't want to depend on a single provider, so I made it model-agnostic to swap models depending on the task.</ThesisUnderline>
-
-To bridge how agentic workflows worked then and now, here is how I ended up building this daemon. <ThesisUnderline>Up front, I wanted a free CodeRabbit.</ThesisUnderline>
-
-Around April 2025, I started using coding agents and tried adopting Spec-Driven Development (SDD), which was often treated as the right way to work with them. Around the same time, the concept of skills came out, and popular skills for SDD were already available. <ThesisUnderline>I wanted to find an optimized way to work, so I built my workflow around Superpower skills and Matt Pocock's skills.</ThesisUnderline>
-
-Even so, I still considered traditional ways of building important. <ThesisUnderline>While building a web app, I aimed to use GitHub issues as the single source of truth for specs and roadmaps, and pull requests as a linear history of context.</ThesisUnderline> That way, like traditional teamwork, I supposed anyone (or any agent) could jump in, read the history as context in detail, and start from there.
-
-Around that time, a friend told me his company was doing most of its team PR reviews with automatically triggered agents, where each engineer had an agent tuned with their own persona. If I remember correctly, it was already known that a fresh agent does a less biased review than the agent that wrote the code. <ThesisUnderline>I wanted to make mine as well, a less biased agent reviewer, a free CodeRabbit running on my own machine with the model subscriptions I already pay for.</ThesisUnderline>
 
 <Clip
   src="/pr-review-agent/tui-demo.mp4"
@@ -28,22 +16,15 @@ Around that time, a friend told me his company was doing most of its team PR rev
   caption="The terminal app replays a scripted review with sample models and usage figures."
 />
 
-The first version caught a bug with a single Claude Code prompt. <ThesisUnderline>While reviewing its own code in [PR #95](https://github.com/taewanu/pr-review-agent/pull/95), the agent found that grouping replies could delete a draft review on someone else's pull request.</ThesisUnderline> I added a test and fixed the bug.
+To bridge how agentic workflows worked then and now, here is how I ended up building this daemon. <ThesisUnderline>Up front, I wanted a free CodeRabbit.</ThesisUnderline>
 
-<figure className="my-6">
-  <a href="https://github.com/taewanu/pr-review-agent/pull/95#pullrequestreview-4449226972">
-    <Image
-      src="/pr-review-agent/pr95-review-as-taewanu.png"
-      alt="Review on PR #95 warning that grouping replies could delete a draft review on someone else's pull request"
-      width={1080}
-      height={1120}
-      className="h-auto w-full rounded-lg border border-underline"
-    />
-  </a>
-  <figcaption className="mt-2 text-meta text-muted">
-    {"The agent posted the review on PR #95 under my GitHub username."}
-  </figcaption>
-</figure>
+## Why I built it
+
+Around April 2025, I started using coding agents and tried adopting Spec-Driven Development (SDD), which was often treated as the right way to work with them. Around the same time, the concept of skills came out, and popular skills for SDD were already available. <ThesisUnderline>I wanted to find an optimized way to work, so I built my workflow around Superpower skills and Matt Pocock's skills.</ThesisUnderline>
+
+Even so, I still considered traditional ways of building important. <ThesisUnderline>While building a web app, I aimed to use GitHub issues as the single source of truth for specs and roadmaps, and pull requests as a linear history of context.</ThesisUnderline> That way, like traditional teamwork, I supposed anyone (or any agent) could jump in, read the history as context in detail, and start from there.
+
+Around that time, a friend told me his company was doing most of its team PR reviews with automatically triggered agents, where each engineer had an agent tuned with their own persona. If I remember correctly, it was already known that a fresh agent does a less biased review than the agent that wrote the code. <ThesisUnderline>I wanted to make mine as well, a less biased agent reviewer, a free CodeRabbit running on my own machine with the model subscriptions I already pay for.</ThesisUnderline>
 
 ## What broke first
 
