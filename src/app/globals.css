@@ -9,6 +9,7 @@
   --color-underline: #e5e1de;
   --color-subtle: #6f6a64;
   --color-code-bg: #f4f2ef;
+  --color-highlight: rgb(232 255 0 / 0.5);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -19,6 +20,7 @@
     --color-underline: #3a3632;
     --color-subtle: #b2aca5;
     --color-code-bg: #262320;
+    --color-highlight: rgb(204 255 0 / 0.22);
   }
 }
 
@@ -106,6 +108,31 @@ code {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* A flat color drawn as an image, so that its width can sweep across wrapped lines. */
+.highlight {
+  padding-inline: 0.1em;
+  margin-inline: -0.1em;
+  border-radius: 0.2em;
+  color: inherit;
+  background: linear-gradient(var(--color-highlight), var(--color-highlight)) no-repeat 0 70% / 100%
+    0.95em;
+}
+
+.highlight code {
+  background-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .highlight {
+    background-size: 0% 0.95em;
+    transition: background-size 0.9s ease-out;
+  }
+
+  .highlight[data-drawn] {
+    background-size: 100% 0.95em;
   }
 }
 

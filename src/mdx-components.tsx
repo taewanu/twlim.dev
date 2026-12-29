@@ -3,11 +3,13 @@ import Image from "next/image";
 
 import { Clip } from "@/app/components/Clip";
 import { CompareSlider } from "@/app/components/CompareSlider";
+import { Highlight } from "@/app/components/Highlight";
 import { TextLink } from "@/app/components/TextLink";
 
 const components: MDXComponents = {
   Clip,
   CompareSlider,
+  Highlight,
   Image,
   a: ({ href = "", children }) => <TextLink href={href}>{children}</TextLink>,
   h2: ({ children, id }) => (
