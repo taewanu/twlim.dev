@@ -2,10 +2,16 @@
 
 import { type ReactNode, useCallback, useState } from "react";
 
+import { createDrawQueue } from "@/lib/draw-queue";
 import { squigglePath } from "@/lib/squiggle-path";
 
 const INKS = 4;
 const DRAW_MS_PER_PX = 1.8;
+// A phrase draws once it is this far up the screen. No more than the article's bottom
+// padding, so that the last one can still get there.
+const READING_LINE = { share: 0.3, maxPx: 200 };
+
+const queueDraw = createDrawQueue();
 
 type Stroke = { line: number; d: string; duration: number; delay: number };
 
@@ -47,16 +53,21 @@ export function Squiggle({ children }: { children: ReactNode }) {
     resize.observe(sentence.closest("p") ?? sentence);
     document.fonts.addEventListener("loadingdone", measure);
 
-    // A fixed margin, so tall screens can still reach the last sentence.
+    const margin = Math.min(window.innerHeight * READING_LINE.share, READING_LINE.maxPx);
+    let cancelDraw: (() => void) | undefined;
     const visibility = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
           measure();
-          sentence.setAttribute("data-drawn", "");
+          const length = Array.from(sentence.getClientRects()).reduce(
+            (sum, { width }) => sum + width,
+            0,
+          );
+          cancelDraw = queueDraw(sentence, order, length * DRAW_MS_PER_PX);
           visibility.disconnect();
         }
       },
-      { rootMargin: "0px 0px -48px 0px" },
+      { rootMargin: `0px 0px -${Math.round(margin)}px 0px` },
     );
     visibility.observe(sentence);
 
@@ -64,6 +75,7 @@ export function Squiggle({ children }: { children: ReactNode }) {
       resize.disconnect();
       document.fonts.removeEventListener("loadingdone", measure);
       visibility.disconnect();
+      cancelDraw?.();
     };
   }, []);
 
