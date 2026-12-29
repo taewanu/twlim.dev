@@ -6,7 +6,7 @@ tended: 2026-12-25
 topics: [Building with AI]
 ---
 
-I built [PR Review Agent](https://github.com/taewanu/pr-review-agent) to run an agent pull request reviewer on my MacBook using my own AI subscriptions. I didn't want to depend on a single provider, so I made it model-agnostic to swap models depending on the task.
+{""}<ScribbleUnderline>I built [PR Review Agent](https://github.com/taewanu/pr-review-agent) to run an agent pull request reviewer on my MacBook using my own AI subscriptions.</ScribbleUnderline> I didn't want to depend on a single provider, so I made it model-agnostic to swap models depending on the task.
 
 <Clip
   src="/pr-review-agent/tui-demo.mp4"
@@ -16,19 +16,19 @@ I built [PR Review Agent](https://github.com/taewanu/pr-review-agent) to run an 
   caption="The terminal app replays a scripted review with sample models and usage figures."
 />
 
-To bridge how agentic workflows worked then and now, here is how I ended up building this daemon. Up front, I wanted a free CodeRabbit.
+To bridge how agentic workflows worked then and now, here is how I ended up building this daemon. <ScribbleUnderline>Up front, I wanted a free CodeRabbit.</ScribbleUnderline>
 
 ## Why I built it
 
-Around April 2025, I started using coding agents and tried adopting Spec-Driven Development (SDD), which was often treated as the right way to work with them. Around the same time, the concept of skills came out, and popular skills for SDD were already available. I wanted to find an optimized way to work, so I built my workflow around Superpower skills and Matt Pocock's skills.
+Around April 2025, I started using coding agents and tried adopting Spec-Driven Development (SDD), which was often treated as the right way to work with them. Around the same time, the concept of skills came out, and popular skills for SDD were already available. <ScribbleUnderline>I wanted to find an optimized way to work, so I built my workflow around Superpower skills and Matt Pocock's skills.</ScribbleUnderline>
 
-Even so, I still considered traditional ways of building important. While building a web app, I aimed to use GitHub issues as the single source of truth for specs and roadmaps, and pull requests as a linear history of context. That way, like traditional teamwork, I supposed anyone (or any agent) could jump in, read the history as context in detail, and start from there.
+Even so, I still considered traditional ways of building important. <ScribbleUnderline>While building a web app, I aimed to use GitHub issues as the single source of truth for specs and roadmaps, and pull requests as a linear history of context.</ScribbleUnderline> That way, like traditional teamwork, I supposed anyone (or any agent) could jump in, read the history as context in detail, and start from there.
 
-Around that time, a friend told me his company was doing most of its team PR reviews with automatically triggered agents, where each engineer had an agent tuned with their own persona. If I remember correctly, it was already known that a fresh agent does a less biased review than the agent that wrote the code. I wanted to make mine as well, a less biased agent reviewer, a free CodeRabbit running on my own machine with the model subscriptions I already pay for.
+Around that time, a friend told me his company was doing most of its team PR reviews with automatically triggered agents, where each engineer had an agent tuned with their own persona. If I remember correctly, it was already known that a fresh agent does a less biased review than the agent that wrote the code. <ScribbleUnderline>I wanted to make mine as well, a less biased agent reviewer, a free CodeRabbit running on my own machine with the model subscriptions I already pay for.</ScribbleUnderline>
 
 ## What broke first
 
-The reviewer needed its own GitHub identity to distinguish its comments from mine and report whether a commit passed review. My personal account couldn't create that pass or fail check. I [switched to a GitHub App](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0036-github-app-identity.md), so the reviewer now posts under its own name.
+{""}<ScribbleUnderline>The reviewer needed its own GitHub identity to distinguish its comments from mine and report whether a commit passed review.</ScribbleUnderline> My personal account couldn't create that pass or fail check. I [switched to a GitHub App](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0036-github-app-identity.md), so the reviewer now posts under its own name.
 
 <figure className="my-6">
   <a href="https://github.com/taewanu/pr-review-agent/pull/342#pullrequestreview-5901846338">
@@ -60,11 +60,11 @@ The reviewer needed its own GitHub identity to distinguish its comments from min
   </figcaption>
 </figure>
 
-Code gave me more control over review comments than further prompt edits. I moved wording and layout rules into code and added a second agent, the Verifier, to decide which findings were worth posting.
+{""}<ScribbleUnderline>Code gave me more control over review comments than further prompt edits.</ScribbleUnderline> I moved wording and layout rules into code and added a second agent, the Verifier, to decide which findings were worth posting.
 
-I kept the data-flow checks but dropped the dedicated reviewer. The specialist followed state across components and checked the order of asynchronous steps. It caught a bug the general reviewer missed, so I brought the role back. One catch didn't justify the cost and extra comments on every pull request. The general code reviewer's checklist now includes those checks.
+{""}<ScribbleUnderline>I kept the data-flow checks but dropped the dedicated reviewer.</ScribbleUnderline> The specialist followed state across components and checked the order of asynchronous steps. It caught a bug the general reviewer missed, so I brought the role back. One catch didn't justify the cost and extra comments on every pull request. The general code reviewer's checklist now includes those checks.
 
-Running each reviewer directly cut token use by 27–39% on two test PRs with known bugs, without missing more bugs. Before, each reviewer started as one agent whose only job was to start a second one and pass back its answer, loading Claude Code twice. I called the direct setup [single-agent mode](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0034-review-mode-and-lens-set-dials.md): one agent per reviewer, not one reviewer per PR.
+{""}<ScribbleUnderline>Running each reviewer directly cut token use by 27–39% on two test PRs with known bugs, without missing more bugs.</ScribbleUnderline> Before, each reviewer started as one agent whose only job was to start a second one and pass back its answer, loading Claude Code twice. I called the direct setup [single-agent mode](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0034-review-mode-and-lens-set-dials.md): one agent per reviewer, not one reviewer per PR.
 
 <figure className="my-6">
   <a href="https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0034-review-mode-and-lens-set-dials.md">
@@ -85,19 +85,19 @@ Running each reviewer directly cut token use by 27–39% on two test PRs with kn
 
 ## Choosing the patterns and setting limits
 
-I chose from the five approaches in [Google's Agent Orchestration Patterns codelab](https://codelabs.developers.google.com/agent-orchestration-patterns-antigravity?hl=en#0) based on what each pull request needs. Reviewers can work in parallel or specialize, and separate agents verify their findings. Risky changes can get a council: two reviewers on the same job. I skip Best-of-N because running several full reviews just to pick one would repeat the work I wanted to cut.
+{""}<ScribbleUnderline>I chose from the five approaches in [Google's Agent Orchestration Patterns codelab](https://codelabs.developers.google.com/agent-orchestration-patterns-antigravity?hl=en#0) based on what each pull request needs.</ScribbleUnderline> Reviewers can work in parallel or specialize, and separate agents verify their findings. Risky changes can get a council: two reviewers on the same job. I skip Best-of-N because running several full reviews just to pick one would repeat the work I wanted to cut.
 
-Fixed rules decide how much review a PR needs. The harness checks file paths and runs Semgrep, a rule-based code scanner, for signs of risk. If they find none in a code change, a model reads only the diff and looks again. A diff over 64 KiB is too large for that step and goes straight to the security reviewer.
+{""}<ScribbleUnderline>Fixed rules decide how much review a PR needs.</ScribbleUnderline> The harness checks file paths and runs Semgrep, a rule-based code scanner, for signs of risk. If they find none in a code change, a model reads only the diff and looks again. A diff over 64 KiB is too large for that step and goes straight to the security reviewer.
 
-Up to three kinds of reviewer, called Finders, search in parallel. The Code Finder looks for bugs on every PR. The Intent Finder checks the change against what its author said it would do, when there is a claim to check. The Security Finder runs when the risk checks flag the change. [Only the Intent Finder sees the author's claims](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0038-review-roles-from-contamination-isolation.md), because a reviewer told what code should do tends to read it that way.
+{""}<ScribbleUnderline>Up to three kinds of reviewer, called Finders, search in parallel.</ScribbleUnderline> The Code Finder looks for bugs on every PR. The Intent Finder checks the change against what its author said it would do, when there is a claim to check. The Security Finder runs when the risk checks flag the change. [Only the Intent Finder sees the author's claims](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0038-review-roles-from-contamination-isolation.md), because a reviewer told what code should do tends to read it that way.
 
-A separate Verifier checks each kind of Finder's draft findings against the evidence before anything is posted, so no Finder grades its own work. The optional council adds a second Code Finder, which can use a different model, for risky changes only; one Verifier checks both sets of drafts.
+{""}<ScribbleUnderline>A separate Verifier checks each kind of Finder's draft findings against the evidence before anything is posted, so no Finder grades its own work.</ScribbleUnderline> The optional council adds a second Code Finder, which can use a different model, for risky changes only; one Verifier checks both sets of drafts.
 
 [![Review workflow from routing through parallel Finders and independent Verifiers to GitHub](/assets/garden/review-workflow.svg)](/assets/garden/review-workflow.svg)
 
-The harness enforces reading limits so parallel reviewers cannot spend too much time reading the same files. A prompt can ask reviewers to stop but cannot make them stop.
+{""}<ScribbleUnderline>The harness enforces reading limits so parallel reviewers cannot spend too much time reading the same files.</ScribbleUnderline> A prompt can ask reviewers to stop but cannot make them stop.
 
-Bounded Exploration caps what reviewers read. Reviewers have no shell access. Instead, a local Model Context Protocol (MCP) server gives them up to five read-only tools to find, search, and read files. On supported runs with Codex or Antigravity CLI (`agy`), all reviewers share a limit of eight calls and 16 KiB of returned text.
+{""}<ScribbleUnderline>Bounded Exploration caps what reviewers read.</ScribbleUnderline> Reviewers have no shell access. Instead, a local Model Context Protocol (MCP) server gives them up to five read-only tools to find, search, and read files. On supported runs with Codex or Antigravity CLI (`agy`), all reviewers share a limit of eight calls and 16 KiB of returned text.
 
 <figure className="my-6">
   <a href="/pr-review-agent/terminal-call-limit.png">
@@ -114,9 +114,9 @@ Bounded Exploration caps what reviewers read. Reviewers have no shell access. In
   </figcaption>
 </figure>
 
-The optional Context Map shows reviewers where to start reading. Tree-sitter, a code parser, points to related code and tests; Serena, a code navigation tool, can add where Python and TypeScript functions are called.
+{""}<ScribbleUnderline>The optional Context Map shows reviewers where to start reading.</ScribbleUnderline> Tree-sitter, a code parser, points to related code and tests; Serena, a code navigation tool, can add where Python and TypeScript functions are called.
 
-Selective Verification skips work that can't change the result. A Finder with no drafts left gets no Verifier. On supported low-risk PRs, a code check also drops a minor finding that rests on a newly added JavaScript or TypeScript Boolean constant when that constant's value disproves it.
+{""}<ScribbleUnderline>Selective Verification skips work that can't change the result.</ScribbleUnderline> A Finder with no drafts left gets no Verifier. On supported low-risk PRs, a code check also drops a minor finding that rests on a newly added JavaScript or TypeScript Boolean constant when that constant's value disproves it.
 
 <figure className="my-6">
   <a href="/pr-review-agent/terminal-selective-verification.png">
@@ -137,9 +137,9 @@ Selective Verification skips work that can't change the result. A Finder with no
 
 ## Testing the changes
 
-I test changes against past pull requests without posting new comments. The `--at-sha` flag reruns a review on the same commits, and saved copies can replace the live pull request and linked issues.
+{""}<ScribbleUnderline>I test changes against past pull requests without posting new comments.</ScribbleUnderline> The `--at-sha` flag reruns a review on the same commits, and saved copies can replace the live pull request and linked issues.
 
-A cheaper workflow, which skips more unneeded agent calls, passed all six checks required before rollout in an [offline test](https://github.com/taewanu/pr-review-agent/tree/main/eval#controlled-rollout-comparison-offline). The test feeds saved inputs and scripted model replies through the real routing and verification code, so it measures the harness, not the model. Like the standard workflow, it caught every known bug (100% recall), and 84.38% of its findings were valid and distinct (precision).
+{""}<ScribbleUnderline>A cheaper workflow, which skips more unneeded agent calls, passed all six checks required before rollout in an [offline test](https://github.com/taewanu/pr-review-agent/tree/main/eval#controlled-rollout-comparison-offline).</ScribbleUnderline> The test feeds saved inputs and scripted model replies through the real routing and verification code, so it measures the harness, not the model. Like the standard workflow, it caught every known bug (100% recall), and 84.38% of its findings were valid and distinct (precision).
 
 <figure className="my-6">
   <a href="/pr-review-agent/terminal-offline-eval.png">
@@ -156,6 +156,6 @@ A cheaper workflow, which skips more unneeded agent calls, passed all six checks
   </figcaption>
 </figure>
 
-Live `agy` reviews of two tiny PRs each finished in under a minute. [PR #152](https://github.com/taewanu/pr-review-agent/pull/152), a planted bug, took 49 seconds; [PR #210](https://github.com/taewanu/pr-review-agent/pull/210), a version bump, took 24. Earlier runs took about seven minutes, but two tiny PRs don't show a like-for-like speedup.
+{""}<ScribbleUnderline>Live `agy` reviews of two tiny PRs each finished in under a minute.</ScribbleUnderline> [PR #152](https://github.com/taewanu/pr-review-agent/pull/152), a planted bug, took 49 seconds; [PR #210](https://github.com/taewanu/pr-review-agent/pull/210), a version bump, took 24. Earlier runs took about seven minutes, but two tiny PRs don't show a like-for-like speedup.
 
-The harness turns a model that can find a bug into a reviewer I can use before merging. It decides what to ask, how much work to do, and what findings need a second look.
+{""}<ScribbleUnderline>The harness turns a model that can find a bug into a reviewer I can use before merging.</ScribbleUnderline> It decides what to ask, how much work to do, and what findings need a second look.

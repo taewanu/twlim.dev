@@ -9,6 +9,8 @@
   --color-underline: #e5e1de;
   --color-subtle: #6f6a64;
   --color-code-bg: #f4f2ef;
+  --color-scribble-lime: #86cc13;
+  --color-scribble-pink: #f45795;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -19,6 +21,8 @@
     --color-underline: #3a3632;
     --color-subtle: #b2aca5;
     --color-code-bg: #262320;
+    --color-scribble-lime: #bdff47;
+    --color-scribble-pink: #ff77ad;
   }
 }
 
@@ -96,6 +100,38 @@ code {
   background-color: var(--color-code-bg);
   padding: 1px 5px;
   border-radius: 3px;
+}
+
+.scribble-underline {
+  --scribble-ink: var(--color-scribble-lime);
+}
+
+p:nth-of-type(even) .scribble-underline {
+  --scribble-ink: var(--color-scribble-pink);
+}
+
+.scribble-underline > svg > path {
+  stroke: var(--scribble-ink);
+  stroke-dasharray: 1.02;
+  stroke-dashoffset: 1.02;
+  transition: stroke-dashoffset 650ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.scribble-underline[data-drawn] > svg > path {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scribble-underline:not([data-measured]) {
+    text-decoration: underline 2px var(--scribble-ink);
+    text-underline-offset: 0.22em;
+    text-decoration-skip-ink: none;
+  }
+
+  .scribble-underline > svg > path {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
 }
 
 @keyframes fadeIn {
