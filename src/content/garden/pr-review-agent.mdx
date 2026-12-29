@@ -28,43 +28,11 @@ Around that time, a friend told me his company was doing most of its team PR rev
 
 ## What broke first
 
-The reviewer needed its own GitHub identity to distinguish its comments from mine and report whether a commit passed review. My personal account couldn't create that pass or fail check. I [switched to a GitHub App](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0036-github-app-identity.md), so the reviewer now posts under its own name.
+Thorough reviews drove token cost up immediately. As Lauren Tan put it in [All Code Is Slop (Except Mine)](https://ai.engineer/talks/O_zcc6Xl12g-all-code-is-slop-except-mine), AI-written code raises the bar for review instead of lowering it.
 
-<figure className="my-6">
-  <a href="https://github.com/taewanu/pr-review-agent/pull/342#pullrequestreview-5901846338">
-    <Image
-      src="/pr-review-agent/pr342-review-as-app.png"
-      alt="Review comment on PR #342 posted by youshallnotmerge, labelled Bot"
-      width={1080}
-      height={558}
-      className="h-auto w-full rounded-lg border border-underline"
-    />
-  </a>
-  <figcaption className="mt-2 text-meta text-muted">
-    {"The GitHub App, youshallnotmerge, posted the review on PR #342."}
-  </figcaption>
-</figure>
+Early orchestration attempts raised cost without catching more bugs. Fanning out five specialist lenses hit $3.70 to $8.10 per PR, and switching to an orchestrator or splitting specialist roles did not help.
 
-<figure className="my-6">
-  <a href="https://github.com/taewanu/pr-review-agent/runs/132343089280">
-    <Image
-      src="/pr-review-agent/pr342-review-check.png"
-      alt="Check run named YouShallNotMerge / review, failed, with the title Findings open on this commit"
-      width={1420}
-      height={470}
-      className="h-auto w-full rounded-lg border border-underline"
-    />
-  </a>
-  <figcaption className="mt-2 text-meta text-muted">
-    {"The review check on PR #342 failed while findings remained open."}
-  </figcaption>
-</figure>
-
-Code gave me more control over review comments than further prompt edits. I moved wording and layout rules into code and added a second agent, the Verifier, to decide which findings were worth posting.
-
-I kept the data-flow checks but dropped the dedicated reviewer. The specialist followed state across components and checked the order of asynchronous steps. It caught a bug the general reviewer missed, so I brought the role back. One catch didn't justify the cost and extra comments on every pull request. The general code reviewer's checklist now includes those checks.
-
-Running each reviewer directly cut token use by 27–39% on two test PRs with known bugs, without missing more bugs. Before, each reviewer started as one agent whose only job was to start a second one and pass back its answer, loading Claude Code twice. I called the direct setup [single-agent mode](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0034-review-mode-and-lens-set-dials.md): one agent per reviewer, not one reviewer per PR.
+The one clear win was <Squiggle>single-agent mode</Squiggle> ([ADR 0034](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0034-review-mode-and-lens-set-dials.md)): running one agent per reviewer instead of a wrapper agent that spawned a second one. That cut token use by 27 to 39% on two test PRs without missing more bugs.
 
 <figure className="my-6">
   <a href="https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0034-review-mode-and-lens-set-dials.md">
@@ -83,21 +51,25 @@ Running each reviewer directly cut token use by 27–39% on two test PRs with kn
   </figcaption>
 </figure>
 
+Beyond that, A/B tests on a 14-bug eval set came back inconclusive. I plateaued on the [ADR 0038](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0038-review-roles-from-contamination-isolation.md) compromise of two reviewers and a verifier, because every PR still ran one fixed pipeline with unbounded exploration.
+
 ## Choosing the patterns and setting limits
 
-I chose from the five approaches in [Google's Agent Orchestration Patterns codelab](https://codelabs.developers.google.com/agent-orchestration-patterns-antigravity?hl=en#0) based on what each pull request needs. Reviewers can work in parallel or specialize, and separate agents verify their findings. Risky changes can get a council: two reviewers on the same job. I skip Best-of-N because running several full reviews just to pick one would repeat the work I wanted to cut.
+I used [Google's Agent Orchestration Patterns codelab](https://codelabs.developers.google.com/agent-orchestration-patterns-antigravity?hl=en#0) as a menu, not a fixed recipe. Each pull request gets only the patterns its risk justifies, skipping Best-of-N so I never pay for duplicate reviews.
 
-Fixed rules decide how much review a PR needs. The harness checks file paths and runs Semgrep, a rule-based code scanner, for signs of risk. If they find none in a code change, a model reads only the diff and looks again. A diff over 64 KiB is too large for that step and goes straight to the security reviewer.
+Deterministic routing decides the plan before any reviewer runs. `route_diff.py` checks file paths and runs Semgrep, a rule-based scanner, for risk signals; clean code changes get a lightweight diff-only check, while diffs over 64 KiB go straight to security review.
 
-Up to three kinds of reviewer, called Finders, search in parallel. The Code Finder looks for bugs on every PR. The Intent Finder checks the change against what its author said it would do, when there is a claim to check. The Security Finder runs when the risk checks flag the change. [Only the Intent Finder sees the author's claims](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0038-review-roles-from-contamination-isolation.md), because a reviewer told what code should do tends to read it that way.
+Selective roles run in parallel with strict information boundaries. <Squiggle>Code Finder</Squiggle> checks every PR for bugs, and risky changes add a <Squiggle>Council</Squiggle> (a second Code Finder on another model) plus <Squiggle>Security Finder</Squiggle>. <Squiggle>Intent Finder</Squiggle> checks the diff against the author's claims, and only it sees those claims so other reviewers stay unbiased.
 
-A separate Verifier checks each kind of Finder's draft findings against the evidence before anything is posted, so no Finder grades its own work. The optional council adds a second Code Finder, which can use a different model, for risky changes only; one Verifier checks both sets of drafts.
+An independent <Squiggle>Verifier</Squiggle> checks each Finder's drafts against the code before anything is posted, so no reviewer grades its own work.
 
 [![Review workflow from routing through parallel Finders and independent Verifiers to GitHub](/assets/garden/review-workflow.svg)](/assets/garden/review-workflow.svg)
 
-The harness enforces reading limits so parallel reviewers cannot spend too much time reading the same files. A prompt can ask reviewers to stop but cannot make them stop.
+Prompts can ask reviewers to stop reading, but only the harness can enforce limits.
 
-Bounded Exploration caps what reviewers read. Reviewers have no shell access. Instead, a local Model Context Protocol (MCP) server gives them up to five read-only tools to find, search, and read files. On supported runs with Codex or Antigravity CLI (`agy`), all reviewers share a limit of eight calls and 16 KiB of returned text.
+<Squiggle>Bounded Exploration</Squiggle> removes shell access and gives reviewers read-only MCP
+tools instead. On supported Codex and Antigravity CLI (`agy`) runs, all reviewers share a hard cap
+of 8 tool calls and 16 KiB of returned text.
 
 <figure className="my-6">
   <a href="/pr-review-agent/terminal-call-limit.png">
@@ -114,9 +86,11 @@ Bounded Exploration caps what reviewers read. Reviewers have no shell access. In
   </figcaption>
 </figure>
 
-The optional Context Map shows reviewers where to start reading. Tree-sitter, a code parser, points to related code and tests; Serena, a code navigation tool, can add where Python and TypeScript functions are called.
+An optional <Squiggle>Context Map</Squiggle> uses Tree-sitter and Serena to point reviewers straight to related code, tests, and callers so they spend fewer calls searching.
 
-Selective Verification skips work that can't change the result. A Finder with no drafts left gets no Verifier. On supported low-risk PRs, a code check also drops a minor finding that rests on a newly added JavaScript or TypeScript Boolean constant when that constant's value disproves it.
+<Squiggle>Selective Verification</Squiggle> skips work that cannot change the result. A Finder with
+no drafts left gets no Verifier, and on low-risk PRs a code check drops minor claims disproved by a
+newly added JavaScript or TypeScript Boolean constant.
 
 <figure className="my-6">
   <a href="/pr-review-agent/terminal-selective-verification.png">
@@ -137,9 +111,9 @@ Selective Verification skips work that can't change the result. A Finder with no
 
 ## Testing the changes
 
-I test changes against past pull requests without posting new comments. The `--at-sha` flag reruns a review on the same commits, and saved copies can replace the live pull request and linked issues.
+I test harness changes offline against past commits without posting comments. The `--at-sha` flag replays a review on saved PR snapshots and scripted model replies, isolating routing and verification from model noise.
 
-A cheaper workflow, which skips more unneeded agent calls, passed all six checks required before rollout in an [offline test](https://github.com/taewanu/pr-review-agent/tree/main/eval#controlled-rollout-comparison-offline). The test feeds saved inputs and scripted model replies through the real routing and verification code, so it measures the harness, not the model. Like the standard workflow, it caught every known bug (100% recall), and 84.38% of its findings were valid and distinct (precision).
+The leaner workflow passed all six rollout gates in the [offline eval](https://github.com/taewanu/pr-review-agent/tree/main/eval#controlled-rollout-comparison-offline). It matched the standard pipeline at 100% recall on known bugs and 84.38% precision on valid, distinct findings.
 
 <figure className="my-6">
   <a href="/pr-review-agent/terminal-offline-eval.png">
@@ -156,6 +130,6 @@ A cheaper workflow, which skips more unneeded agent calls, passed all six checks
   </figcaption>
 </figure>
 
-Live `agy` reviews of two tiny PRs each finished in under a minute. [PR #152](https://github.com/taewanu/pr-review-agent/pull/152), a planted bug, took 49 seconds; [PR #210](https://github.com/taewanu/pr-review-agent/pull/210), a version bump, took 24. Earlier runs took about seven minutes, but two tiny PRs don't show a like-for-like speedup.
+In live `agy` runs, small PRs now finish in under a minute instead of about 7 minutes: [PR #152](https://github.com/taewanu/pr-review-agent/pull/152) took 49 seconds with 50.6k tokens, and [PR #210](https://github.com/taewanu/pr-review-agent/pull/210) took 24 seconds with 33.7k tokens (these were small PRs, not the same PRs from the earlier runs).
 
-The harness turns a model that can find a bug into a reviewer I can use before merging. It decides what to ask, how much work to do, and what findings need a second look.
+<Squiggle>The harness is the product</Squiggle>.
