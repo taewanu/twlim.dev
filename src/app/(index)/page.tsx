@@ -13,7 +13,7 @@ export async function Home() {
     <main className="mx-auto max-w-xl px-6 py-12 sm:py-20">
       <h1 className="fade-in font-serif text-3xl font-bold tracking-tight">Taewan Lim</h1>
 
-      <div className="fade-in stagger-1 mt-12 space-y-5 text-base leading-relaxed tracking-tight font-reading">
+      <div className="fade-in stagger-1 mt-12 space-y-5 tracking-tight font-reading">
         <p>I was born in Seoul, Korea. Currently, based in Vancouver, Canada.</p>
 
         <p>

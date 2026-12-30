@@ -18,9 +18,9 @@ export function ArticleBody({
   return (
     <article
       lang={lang}
-      className="mx-auto max-w-article px-6 pt-20 pb-50 text-article tracking-tight font-reading max-sm:pr-14"
+      className="mx-auto max-w-article px-6 pt-20 pb-50 tracking-tight font-reading max-sm:pr-14"
     >
-      <h1 id={titleId} className="font-serif text-heading tracking-tight">
+      <h1 id={titleId} className="font-serif text-page-title tracking-tight">
         {title}
       </h1>
       {meta && <p className="mt-1.5 mb-11 text-meta text-muted">{meta}</p>}
