@@ -34,20 +34,20 @@ Early on, a parent `claude -p` orchestrator spawned five parallel specialist sub
 
 The one clear win was having the daemon launch each reviewer directly as its own `claude -p` process and merge their JSON outputs in code, instead of paying a parent orchestrator agent to spawn and collect subagents ([ADR 0034](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0034-review-mode-and-lens-set-dials.md)). That cut token use by 27 to 39% in matched A/B runs without missing more bugs.
 
-<figure className="my-6">
-  <a href="https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0034-review-mode-and-lens-set-dials.md">
-    <Image
-      src="/pr-review-agent/adr0034-measurement.png"
-      alt="ADR 0034 table: subagent with 5 lenses caught 3/3 and 2/3 at 1.7M to 2.3M tokens per review; single-agent caught 3/3 and 3/3 at 1.0M to 1.7M"
-      width={1484}
-      height={963}
-      className="h-auto w-full rounded-lg border border-underline"
-    />
-  </a>
+<figure className="my-6 [&>div]:mb-0">
+
+| Mode                            | sounds-abroad#217 | #145 | Confidence | Tokens/review |
+| ------------------------------- | ----------------- | ---- | ---------- | ------------- |
+| Parent orchestrator + subagents | 3/3               | 2/3  | 65-87      | 1.7M-2.3M     |
+| Direct `claude -p`              | 3/3               | 3/3  | 60-85      | 1.0M-1.7M     |
+
   <figcaption className="mt-2 text-meta text-muted">
-    {
-      "One agent per reviewer used fewer tokens and caught at least as many bugs on both test pull requests."
-    }
+    Matched 5-lens A/B runs on two bug fixtures (
+    <a href="https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0034-review-mode-and-lens-set-dials.md">
+      ADR 0034
+    </a>
+    ): launching each reviewer directly used 27 to 39% fewer tokens while catching at least as many
+    bugs.
   </figcaption>
 </figure>
 

@@ -39,12 +39,16 @@ const components: MDXComponents = {
     </pre>
   ),
   table: ({ children }) => (
-    <table className="mb-flow w-full border-collapse text-left text-meta">{children}</table>
+    <div className="mb-flow overflow-x-auto">
+      <table className="w-full border-collapse text-left text-meta">{children}</table>
+    </div>
   ),
   th: ({ children }) => (
-    <th className="border-b border-underline py-1.5 pr-4 font-semibold">{children}</th>
+    <th className="border-b border-underline py-1.5 pr-4 font-semibold last:pr-0">{children}</th>
   ),
-  td: ({ children }) => <td className="border-b border-underline py-1.5 pr-4">{children}</td>,
+  td: ({ children }) => (
+    <td className="border-b border-underline py-1.5 pr-4 last:pr-0">{children}</td>
+  ),
 };
 
 export function useMDXComponents(): MDXComponents {
