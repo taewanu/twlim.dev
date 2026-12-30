@@ -55,7 +55,11 @@ I also tried prebuilt context packs, a Tree-sitter AST pack, cheaper models, and
 
 ## Overcoming the blocker: selective orchestration and context engineering
 
-I changed the harness, the code that runs the review, to start only the roles a PR needs and limit how much code they can read. I drew on [Google's Agent Orchestration Patterns codelab](https://codelabs.developers.google.com/agent-orchestration-patterns-antigravity?hl=en#0) but skipped Best-of-N, which runs several candidates just to choose one.
+I rebuilt the review harness, the code that runs the review, around two ideas: compose only the patterns a PR needs, and engineer each reviewer's context up front.
+
+The orchestration side started while volunteering at a [GDG Vancouver](https://www.linkedin.com/company/gdgyvr/) event, where I caught [YK Sugi](https://www.linkedin.com/in/ykdojo/)'s talk on [Google's Agent Orchestration Patterns codelab](https://codelabs.developers.google.com/agent-orchestration-patterns-antigravity?hl=en#0). It was intriguing because I hadn't thought of it that way: instead of running the same heavy pipeline on every PR, you can start from research-backed patterns and match them to each PR's risk and scope.
+
+I then looked for ways to make the review harness itself tighter and paired selective orchestration with three mechanisms inspired by CodeRabbit and Alibaba's [open-code-review](https://github.com/alibaba/open-code-review): a prebuilt Context Map, Bounded Exploration, and Selective Verification.
 
 Fixed rules in `route_diff.py` check changed paths and run Semgrep, a rule-based code scanner, for signs of risk. If neither flags an eligible code change, a model checks only the diff for risk; diffs over 64 KiB skip that check and go straight to the Security Finder.
 
