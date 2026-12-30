@@ -39,7 +39,8 @@ const components: MDXComponents = {
     </pre>
   ),
   table: ({ children }) => (
-    <div className="mb-flow overflow-x-auto">
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable region needs keyboard access in Safari
+    <div className="mb-flow overflow-x-auto" tabIndex={0}>
       <table className="w-full border-collapse text-left text-meta">{children}</table>
     </div>
   ),
