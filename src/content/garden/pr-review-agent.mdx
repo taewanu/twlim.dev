@@ -26,7 +26,7 @@ Even so, I still considered traditional ways of building important. While buildi
 
 Around that time, a friend told me his company was doing most of its team PR reviews with automatically triggered agents, where each engineer had an agent tuned with their own persona. If I remember correctly, it was already known that a fresh agent does a less biased review than the agent that wrote the code. I wanted to make mine as well, a less biased agent reviewer, a free CodeRabbit running on my own machine with the model subscriptions I already pay for.
 
-## What broke first
+## The biggest blocker: the quality and token tradeoff
 
 Thorough reviews drove token cost up immediately. Early on, a parent `claude -p` orchestrator spawned five parallel specialist subagents (general, correctness, performance, security, and tests), which hit $3.70 to $8.10 per PR in API-equivalent token cost. Even after cutting those five lenses down, splitting code review into two roles (a general reviewer and a second one checking cross-file bugs across module boundaries) still cost 30% more for the exact same 30/30 bug catches across 30 runs.
 
@@ -49,7 +49,7 @@ The one clear win was having the daemon launch each reviewer directly as its own
   </figcaption>
 </figure>
 
-Beyond that, A/B tests on a 14-bug eval set came back inconclusive. Unable to prove which pattern was better, I settled on the [ADR 0038](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0038-review-roles-from-contamination-isolation.md) compromise: one broad code reviewer (plus an intent reviewer when the PR had real claims) and one fresh verifier, each launched directly by the daemon as its own `claude -p` process. The project plateaued there because every PR still ran that same fixed pipeline with unbounded exploration.
+I also tried prebuilt context packs, a Tree-sitter AST pack, cheaper models, and collapsing everything into one combined reviewer, but A/B tests on a 14-bug eval set came back inconclusive. Unable to prove which pattern was better, I settled on the [ADR 0038](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0038-review-roles-from-contamination-isolation.md) compromise: one broad code reviewer (plus an intent reviewer when the PR had real claims) and one fresh verifier, each launched directly by the daemon as its own `claude -p` process. The project plateaued there because every PR still ran that same fixed pipeline with unbounded exploration.
 
 ## Choosing the patterns and setting limits
 
