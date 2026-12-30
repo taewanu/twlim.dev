@@ -17,6 +17,10 @@ Taewan Lim's personal site, built with Next.js (App Router) and deployed on Verc
 - Tailwind classes on elements; no `@apply`.
 - One component per file, PascalCase.
 
+## Writing
+
+- Use [WRITING.md](WRITING.md) whenever you write or edit an article.
+
 ## Verify
 
 - `npm run check` before committing (the pre-commit hook runs it on staged files).
