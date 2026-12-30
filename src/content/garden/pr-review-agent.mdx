@@ -57,7 +57,7 @@ I also tried prebuilt context packs, a Tree-sitter AST pack, cheaper models, and
 
 I rebuilt the review harness, the code that runs the review, around two ideas: compose only the patterns a PR needs, and engineer each reviewer's context up front.
 
-The orchestration side started while volunteering at a [GDG Vancouver](https://www.linkedin.com/company/gdgyvr/) event, where I caught [YK Sugi](https://www.linkedin.com/in/ykdojo/)'s talk on [Google's Agent Orchestration Patterns codelab](https://codelabs.developers.google.com/agent-orchestration-patterns-antigravity?hl=en#0). It was intriguing because I hadn't thought of it that way: instead of running the same heavy pipeline on every PR, you can start from research-backed patterns and match them to each PR's risk and scope.
+The orchestration side started while volunteering at a [GDG Vancouver](https://www.linkedin.com/company/gdgyvr/) event, where I caught [YK Sugi](https://www.linkedin.com/in/ykdojo/)'s talk on [Google's Agent Orchestration Patterns codelab](https://codelabs.developers.google.com/agent-orchestration-patterns-antigravity?hl=en#0). It was intriguing because I hadn't thought of it that way: you don't need to lock into one orchestration pattern, you can pick the right research-backed pattern for each task. For PR review, that meant matching the pattern to each PR's risk and scope.
 
 I then looked for ways to make the review harness itself tighter and paired selective orchestration with three mechanisms inspired by CodeRabbit and Alibaba's [open-code-review](https://github.com/alibaba/open-code-review): a prebuilt Context Map, Bounded Exploration, and Selective Verification.
 
