@@ -18,7 +18,7 @@ export async function Garden() {
       <Link href="/" className="-my-3 mb-4 inline-block py-3 pr-3 text-meta text-muted">
         ← Home
       </Link>
-      <h1 className="font-serif text-2xl tracking-tight">Garden</h1>
+      <h1 className="font-serif text-page-title tracking-tight">Garden</h1>
       <p className="mt-1.5 mb-11 text-meta text-muted">
         Notes I publish before they&apos;re finished.{" "}
         <Link href="/garden/about" className="underline underline-offset-2">

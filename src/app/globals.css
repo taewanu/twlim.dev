@@ -9,8 +9,8 @@
   --color-underline: #e5e1de;
   --color-subtle: #6f6a64;
   --color-code-bg: #f4f2ef;
-  --text-base: 1.125rem;
-  --text-base--line-height: 1.65;
+  --text-base: 1rem;
+  --text-base--line-height: 1.625;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -25,12 +25,14 @@
 }
 
 @theme inline {
-  --text-meta: 0.9375rem;
-  --text-heading: 1.25rem;
-  --text-heading--line-height: 1.4;
+  --text-meta: 0.875rem;
+  --text-heading: 1.125rem;
+  --text-heading--line-height: 1.375;
+  --text-page-title: 1.375rem;
+  --text-page-title--line-height: 1.33;
   --text-tip-touch: 0.9375rem;
   --font-weight-reading: 460;
-  --spacing-flow: 1.25rem;
+  --spacing-flow: 1.125rem;
   --container-article: 560px;
   --spacing-tick: 1.5px;
   --font-serif: var(--font-lora);
