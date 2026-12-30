@@ -28,7 +28,9 @@ Around that time, a friend told me his company was doing most of its team PR rev
 
 ## The biggest blocker: the quality and token tradeoff
 
-Thorough reviews drove token cost up immediately. Early on, a parent `claude -p` orchestrator spawned five parallel specialist subagents (general, correctness, performance, security, and tests), which hit $3.70 to $8.10 per PR in API-equivalent token cost. Even after cutting those five lenses down, splitting code review into two roles (a general reviewer and a second one checking cross-file bugs across module boundaries) still cost 30% more for the exact same 30/30 bug catches across 30 runs.
+Thorough reviews drove token cost up immediately.
+
+Early on, a parent `claude -p` orchestrator spawned five parallel specialist subagents (general, correctness, performance, security, and tests), which hit $3.70 to $8.10 per PR in API-equivalent token cost. Even after cutting those five lenses down, splitting code review into two roles (a general reviewer and a second one checking cross-file bugs across module boundaries) still cost 30% more for the exact same 30/30 bug catches across 30 runs.
 
 The one clear win was having the daemon launch each reviewer directly as its own `claude -p` process and merge their JSON outputs in code, instead of paying a parent orchestrator agent to spawn and collect subagents ([ADR 0034](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0034-review-mode-and-lens-set-dials.md)). That cut token use by 27 to 39% in matched A/B runs without missing more bugs.
 
