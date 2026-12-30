@@ -18,7 +18,7 @@ I built [PR Review Agent](https://github.com/taewanu/pr-review-agent) to run an 
 
 To bridge how agentic workflows worked then and now, here is how I ended up building this daemon. Up front, I wanted a free CodeRabbit.
 
-## Why I built it
+## Why I built it: free CodeRabbit
 
 Around April 2025, I started using coding agents and tried adopting Spec-Driven Development (SDD), which was often treated as the right way to work with them. Around the same time, the concept of skills came out, and popular skills for SDD were already available. I wanted to find an optimized way to work, so I built my workflow around Superpower skills and Matt Pocock's skills.
 
@@ -53,23 +53,24 @@ The one clear win was having the daemon launch each reviewer directly as its own
 
 I also tried prebuilt context packs, a Tree-sitter AST pack, cheaper models, and collapsing everything into one combined reviewer, but A/B tests on a 14-bug eval set came back inconclusive. Unable to prove which pattern was better, I settled on the [ADR 0038](https://github.com/taewanu/pr-review-agent/blob/main/docs/adr/0038-review-roles-from-contamination-isolation.md) compromise: one broad code reviewer (plus an intent reviewer when the PR had real claims) and one fresh verifier, each launched directly by the daemon as its own `claude -p` process. The project plateaued there because every PR still ran that same fixed pipeline with unbounded exploration.
 
-## Choosing the patterns and setting limits
+## Overcoming the blocker: selective orchestration and context engineering
 
-I used [Google's Agent Orchestration Patterns codelab](https://codelabs.developers.google.com/agent-orchestration-patterns-antigravity?hl=en#0) as a menu, not a fixed recipe. Each pull request gets only the patterns its risk justifies, skipping Best-of-N so I never pay for duplicate reviews.
+I changed the harness, the code that runs the review, to start only the roles a PR needs and limit how much code they can read. I drew on [Google's Agent Orchestration Patterns codelab](https://codelabs.developers.google.com/agent-orchestration-patterns-antigravity?hl=en#0) but skipped Best-of-N, which runs several candidates just to choose one.
 
-Deterministic routing decides the plan before any reviewer runs. `route_diff.py` checks file paths and runs Semgrep, a rule-based scanner, for risk signals; clean code changes get a lightweight diff-only check, while diffs over 64 KiB go straight to security review.
+Fixed rules in `route_diff.py` check changed paths and run Semgrep, a rule-based code scanner, for signs of risk. If neither flags an eligible code change, a model checks only the diff for risk; diffs over 64 KiB skip that check and go straight to the Security Finder.
 
-Selective roles run in parallel with strict information boundaries. <Squiggle>Code Finder</Squiggle> checks every PR for bugs, and risky changes add a <Squiggle>Council</Squiggle> (a second Code Finder on another model) plus <Squiggle>Security Finder</Squiggle>. <Squiggle>Intent Finder</Squiggle> checks the diff against the author's claims, and only it sees those claims so other reviewers stay unbiased.
+Finders look for problems in parallel. The <Squiggle>Code Finder</Squiggle> checks every PR for bugs, and the <Squiggle>Security Finder</Squiggle> runs when a risk check flags the change. A risky change can also trigger a <Squiggle>Council</Squiggle>: a second Code Finder, which can use a different model.
 
-An independent <Squiggle>Verifier</Squiggle> checks each Finder's drafts against the code before anything is posted, so no reviewer grades its own work.
+The <Squiggle>Intent Finder</Squiggle> checks the diff against the author's claims when there's a claim to check. Only the Intent Finder and its Verifier see those claims, so they don't steer the other Finders.
+
+A separate <Squiggle>Verifier</Squiggle> checks each set of draft findings against the code before anything is posted. No Finder grades its own work.
 
 [![Review workflow from routing through parallel Finders and independent Verifiers to GitHub](/assets/garden/review-workflow.svg)](/assets/garden/review-workflow.svg)
 
-Prompts can ask reviewers to stop reading, but only the harness can enforce limits.
-
-<Squiggle>Bounded Exploration</Squiggle> removes shell access and gives reviewers read-only MCP
-tools instead. On supported Codex and Antigravity CLI (`agy`) runs, all reviewers share a hard cap
-of 8 tool calls and 16 KiB of returned text.
+<Squiggle>Bounded Exploration</Squiggle> makes the reading limit enforceable instead of asking a
+model to stop. Finders and Verifiers have no shell access and use read-only tools to find, search,
+and read files. On supported Codex and Antigravity CLI (`agy`) runs, they share a limit of eight
+tool calls and 16 KiB of returned text.
 
 <figure className="my-6">
   <a href="/pr-review-agent/terminal-call-limit.png">
@@ -86,11 +87,11 @@ of 8 tool calls and 16 KiB of returned text.
   </figcaption>
 </figure>
 
-An optional <Squiggle>Context Map</Squiggle> uses Tree-sitter and Serena to point reviewers straight to related code, tests, and callers so they spend fewer calls searching.
+The optional <Squiggle>Context Map</Squiggle> helps Finders spend fewer calls searching. Tree-sitter parses code to point Finders to related code and tests; Serena can show where Python and TypeScript functions are called.
 
-<Squiggle>Selective Verification</Squiggle> skips work that cannot change the result. A Finder with
-no drafts left gets no Verifier, and on low-risk PRs a code check drops minor claims disproved by a
-newly added JavaScript or TypeScript Boolean constant.
+<Squiggle>Selective Verification</Squiggle> skips a Verifier call when no drafts remain. On eligible
+low-risk PRs, a rule drops a minor Code Finder claim if a newly added JavaScript or TypeScript
+Boolean constant directly disproves it.
 
 <figure className="my-6">
   <a href="/pr-review-agent/terminal-selective-verification.png">
@@ -109,11 +110,11 @@ newly added JavaScript or TypeScript Boolean constant.
   </figcaption>
 </figure>
 
-## Testing the changes
+## Did it work: same recall, far fewer tokens
 
-I test harness changes offline against past commits without posting comments. The `--at-sha` flag replays a review on saved PR snapshots and scripted model replies, isolating routing and verification from model noise.
+The selective workflow caught the same known bugs as the standard pipeline in the [offline evaluation](https://github.com/taewanu/pr-review-agent/tree/main/eval#controlled-rollout-comparison-offline). Both caught 100% of the known bugs and returned valid, distinct findings 84.38% of the time. The selective workflow passed all six rollout checks.
 
-The leaner workflow passed all six rollout gates in the [offline eval](https://github.com/taewanu/pr-review-agent/tree/main/eval#controlled-rollout-comparison-offline). It matched the standard pipeline at 100% recall on known bugs and 84.38% precision on valid, distinct findings.
+The offline evaluation tests routing and verification, not how well a live model reviews code. It uses saved PR snapshots and scripted model replies. The `--at-sha` flag pins a review to past commits so I can replay it without posting to GitHub.
 
 <figure className="my-6">
   <a href="/pr-review-agent/terminal-offline-eval.png">
@@ -130,6 +131,6 @@ The leaner workflow passed all six rollout gates in the [offline eval](https://g
   </figcaption>
 </figure>
 
-In live `agy` runs, small PRs now finish in under a minute instead of about 7 minutes: [PR #152](https://github.com/taewanu/pr-review-agent/pull/152) took 49 seconds with 50.6k tokens, and [PR #210](https://github.com/taewanu/pr-review-agent/pull/210) took 24 seconds with 33.7k tokens (these were small PRs, not the same PRs from the earlier runs).
+Two small PRs finished in under a minute in live `agy` runs. [PR #152](https://github.com/taewanu/pr-review-agent/pull/152) took 49 seconds and used 50,600 tokens; [PR #210](https://github.com/taewanu/pr-review-agent/pull/210) took 24 seconds and used 33,700. Earlier runs took about seven minutes and used over a million tokens on larger changes, so this isn't a like-for-like benchmark.
 
-<Squiggle>The harness is the product</Squiggle>.
+The <Squiggle>harness</Squiggle> cuts the work before a model takes it on: it chooses which Finders to run, what they can read, and which findings need a second look.
