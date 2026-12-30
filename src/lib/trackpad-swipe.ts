@@ -12,7 +12,7 @@ export function listenForTrackpadSwipes(drag: DrawerDrag, signal: AbortSignal) {
   let idle: ReturnType<typeof setTimeout> | undefined;
 
   function onWheel(event: WheelEvent) {
-    if (event.target instanceof Element && event.target.closest("pre")) {
+    if (event.target instanceof Element && event.target.closest("pre, table")) {
       return;
     }
     const commitAt = autoCommitDistance(innerWidth);

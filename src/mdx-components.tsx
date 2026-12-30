@@ -3,12 +3,14 @@ import Image from "next/image";
 
 import { Clip } from "@/app/components/Clip";
 import { CompareSlider } from "@/app/components/CompareSlider";
+import { Squiggle } from "@/app/components/Squiggle";
 import { TextLink } from "@/app/components/TextLink";
 
 const components: MDXComponents = {
   Clip,
   CompareSlider,
   Image,
+  Squiggle,
   a: ({ href = "", children }) => <TextLink href={href}>{children}</TextLink>,
   h2: ({ children, id }) => (
     <h2
@@ -37,12 +39,17 @@ const components: MDXComponents = {
     </pre>
   ),
   table: ({ children }) => (
-    <table className="mb-flow w-full border-collapse text-left text-meta">{children}</table>
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable region needs keyboard access in Safari
+    <div className="mb-flow overflow-x-auto" tabIndex={0}>
+      <table className="w-full border-collapse text-left text-meta">{children}</table>
+    </div>
   ),
   th: ({ children }) => (
-    <th className="border-b border-underline py-1.5 pr-4 font-semibold">{children}</th>
+    <th className="border-b border-underline py-1.5 pr-4 font-semibold last:pr-0">{children}</th>
   ),
-  td: ({ children }) => <td className="border-b border-underline py-1.5 pr-4">{children}</td>,
+  td: ({ children }) => (
+    <td className="border-b border-underline py-1.5 pr-4 last:pr-0">{children}</td>
+  ),
 };
 
 export function useMDXComponents(): MDXComponents {
